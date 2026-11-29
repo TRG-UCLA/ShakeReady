@@ -386,6 +386,11 @@ into ShakeReady?". It is the database of Chen, Xie, Wu, Burton, Padgett and Zsar
 
 ## More building inventories: examined 2026-11-27, nothing built or decided
 
+**A reminder the owner asked for (2026-11-29): "once we are done with these CA RC bridges, please remind me the National
+Building Inventory and BRAILS++".** The bridge work is done when he has answered the two questions on the second bridge
+set (averaging over a group's curves; adding the single-span bridges) and whatever he decides is built. Then raise this
+section with him, unprompted: where it stands, and that he was thinking over how to compile a first area.
+
 The owner asked whether "the national building inventory" can be brought in, and pointed to Zsarnóczay's work improving
 on it with BRAILS++. He is thinking the propositions over. **Do not build or publish any of this until he says so.**
 
