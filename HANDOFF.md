@@ -52,6 +52,9 @@ several (data, code, publications, people, projects).
 - **The choices behind the Hazus building methods are approved.** On 2026-11-27 the owner was shown the five points the
   manual leaves open, with what each changes, and on 2026-11-28 answered "build". They are HB-01 to HB-09 in
   `tools/hazus_buildings.py` and on the Methods page. Change one only at his word.
+- **A second fragility set for the bridges, added at the owner's request on 2026-11-29**, from the database of Chen et
+  al. (2025). Its choices (CB-01 to CB-08) were made by Claude and put to him; he has not yet confirmed them. See "The
+  bridges' second fragility set".
 - **Hysteretic damping is a percentage (HB-04), by the manual's intent.** The owner, 2026-11-29: "Let's follow the manual's
   intent and implement this into ShakeReady as intended." That is how it was already built. Equation 5-10 prints the
   term as a fraction; the manual's own text ("expressed as a percentage"), ATC-40's 63.7, and the manual's Figure 5-7
@@ -335,6 +338,37 @@ The owner approved this design the same day ("I like this design"); his rules ar
   uploaded, as hazard layers made on the device are; coloring buildings on the map by the shaking at them.
 - **Kept identical:** the bridge damage table, its header apart from the "Filters in effect" line, and every count,
   checked against the reference and against a recording of the dashboard as it was before 2026-11-26.
+
+## The bridges' second fragility set (built 2026-11-29)
+
+The owner pointed to DesignSafe PRJ-5910 ("a new fragility set for CA bridges") and asked "can we incorporate this
+into ShakeReady?". It is the database of Chen, Xie, Wu, Burton, Padgett and Zsarnóczay (2025, Earthquake Spectra
+41(4)): fragility curves for reinforced concrete bridges in California, compiled from several studies.
+
+- **What was built.** The bridges' block in the Damage part offers "Box girders (Chen et al. 2025)" beside HAZUS.
+  `tools/ca_rc_bridges.py` selects 36 of the database's 116 system-level curves, records the choices (CB-01 to CB-08),
+  writes `data/fragility/ca_rc_bridges_2025.json`, and computes the reference table. The registry lists the set with
+  the method `lognormal-by-group`. In `dashboard.html`, `CRB` holds the file, `crbGroup` and `crbDamage` do the work,
+  `syncBridgeSet` shows what the set needs, and `crbCsv` writes its table. The HAZUS path is untouched and still
+  equals its own reference.
+- **The gap, and how it was closed.** The groups are by era, spans, **bent type and abutment type, and the bridge
+  inventory records neither of the last two.** The user states both, with no default, and nothing is estimated until
+  he does; the statement is applied to every bridge the set covers and written into every table, popup and the report
+  link. **Do not give these a default and do not hide the assumption.** The curves differ by a factor of several
+  between the choices.
+- **The choices were Claude's, and the owner has not confirmed them.** He was asked whether he had a source for bent
+  and abutment type and told a rule would be needed for the alternative curves; he answered only that it should be
+  incorporated. So: which bridges (continuous concrete and continuous prestressed concrete box girders, two or more
+  spans: 5,942 of 25,974); the era boundaries; the curve used within a group (Mangalathu 2017, circular columns, the
+  one source covering every group); and leaving out the single-span groups (their curves come from Brazilian bridges,
+  and half stop at moderate damage). He was told each of these when it was published. Change any at his word, in
+  `tools/ca_rc_bridges.py` first, then the page, then the test.
+- **Where the numbers come from.** DesignSafe and the journal both refused Claude's requests, so the curves were read
+  from the NHERI SimCenter's packaged copy (simcenter-dlml 3.2 from PyPI), kept under `data/sources/`. That copy
+  records each curve's row in the database and every correction; none of the 36 used was corrected, and the script
+  stops if one ever is. If the owner supplies the DesignSafe files, compare the 36 curves with them.
+- **Not done:** the other 80 system-level curves; the component-level models; single-span bridges; any real source of
+  bent and abutment types (Caltrans may hold one); an entry on the Code page.
 
 ## More building inventories: examined 2026-11-27, nothing built or decided
 
