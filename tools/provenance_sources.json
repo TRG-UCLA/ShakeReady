@@ -71,7 +71,7 @@
  "datasets": [
   {
    "id": "nbi-bridges",
-   "title": "NBI bridges, California, 2025",
+   "title": "National Bridge Inventory by FHWA, California, 2025",
    "files": [
     "data/bridges.json",
     "data/nbi_bridges.csv"

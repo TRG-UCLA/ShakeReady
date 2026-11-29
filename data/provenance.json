@@ -1,9 +1,9 @@
 {
  "about": "Provenance of the data published by ShakeReady: sources, processing, recorded decisions, checks and file checksums.",
  "release": "2026-11-17",
- "generated_utc": "2026-11-29T19:16:45Z",
+ "generated_utc": "2026-11-29T19:19:46Z",
  "repository": "https://github.com/TRG-UCLA/ShakeReady",
- "code_version": "5e27f4751dd06ea34f1bf7b0ae16559e5b946efe",
+ "code_version": "5a1d3cd19b0b3b6ad69b4be4294ab1266cf0c814",
  "code_version_note": "The repository commit in place when this file was generated. The commit that publishes this file is the next one.",
  "prepared_by": "ShakeReady's code, namely the bridge inventory builder, the HAZUS bridge fragilities and the damage calculation, was made by E. Taciroglu, as was SR-HazardMaker. The processing, transcription and checks described here were carried out in November 2026 with an AI assistant (Claude, made by Anthropic) working at his direction. Values taken from published documents were transcribed and then compared against those documents by script.",
  "sources": {
@@ -75,7 +75,7 @@
  "datasets": [
   {
    "id": "nbi-bridges",
-   "title": "NBI bridges, California, 2025",
+   "title": "National Bridge Inventory by FHWA, California, 2025",
    "source": "nbi-2025-ca",
    "script": "tools/build_bridges.py",
    "processing": [

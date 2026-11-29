@@ -125,6 +125,10 @@ because it holds inventories, hazard layers, damage estimates, a summary and dow
 a redirect that keeps old links working, including `?hazard=`. In writing, "the dashboard" is the page and
 "the map" is the map inside it. Older passages of this note may still say "the map" for the page.
 
+The bridge inventory is labeled **"National Bridge Inventory by FHWA"** wherever its name is shown (the owner, 2026-11-29; it was
+"NBI bridges"). The label is the inventory's `title` in `data/registry.json`; the Data page and the dataset's title in
+the provenance record say the same. Its `id` stays `nbi-bridges`, which file names, element ids and the tests use.
+
 ## Testing: check what a person sees
 
 Two faults reached the owner because tests checked the wrong thing. Sample numbers shown as input hints

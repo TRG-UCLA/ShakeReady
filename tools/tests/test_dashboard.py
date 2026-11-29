@@ -400,7 +400,7 @@ def check_buildings(page):
     page.select_option(f'#frag-{K}', value=FRAGS[0][0]); page.wait_for_timeout(200)
     check('building damage: the tab names it', page.inner_text('#tabsub-damage') == 'Building damage', page.inner_text('#tabsub-damage'))
     page.click('#tab-inventory'); page.click(f'#inv-{K} .btn-reset'); page.check('#lyr-nbi-bridges'); page.click('#tab-damage'); page.wait_for_timeout(600)
-    check('building damage: bridges and buildings colored alike share one legend on the map', 'NBI bridges and LA Times concrete buildings' in page.inner_text('#map-legend'), page.inner_text('#map-legend')[:120])
+    check('building damage: bridges and buildings colored alike share one legend on the map', 'National Bridge Inventory by FHWA and LA Times concrete buildings' in page.inner_text('#map-legend'), page.inner_text('#map-legend')[:120])
     page.click('#tab-inventory'); page.uncheck(f'#lyr-{K}'); page.click('#tab-damage')
     check('building damage: turning the inventory off removes its block and its choice', not page.is_visible(BLOCK) and not page.is_visible(f'#frag-{K}'))
 

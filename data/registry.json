@@ -3,7 +3,7 @@
  "inventories": [
   {
    "id": "nbi-bridges",
-   "title": "NBI bridges",
+   "title": "National Bridge Inventory by FHWA",
    "format": "nbi-rows",
    "file": "data/bridges.json",
    "color": "#F9A03F",

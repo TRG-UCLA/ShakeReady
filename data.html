@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Data — ShakeReady</title>
-<meta name="description" content="Download ShakeReady datasets: California NBI bridges, instrumented buildings, and LA Times concrete buildings, in GeoJSON and CSV.">
+<meta name="description" content="Download ShakeReady datasets: California bridges of the National Bridge Inventory by FHWA, instrumented buildings, and LA Times concrete buildings, in GeoJSON and CSV.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F1A2B'/%3E%3Cpath d='M5.3 19.6 L5.6 19.6 L6 19.7 L6.4 19.7 L6.8 19.8 L7.1 20 L7.5 20.2 L7.9 20.4 L8.2 20.8 L8.6 21.2 L9 21.7 L9.3 22.3 L9.7 22.9 L10.1 23.6 L10.4 24.3 L10.8 24.8 L11.2 25.2 L11.6 25.2 L11.9 25 L12.3 24.3 L12.7 23.1 L13 21.4 L13.4 19.4 L13.8 17 L14.2 14.6 L14.5 12.1 L14.9 10 L15.3 8.2 L15.6 7.1 L16 6.7 L16.4 7.1 L16.7 8.2 L17.1 10 L17.5 12.1 L17.9 14.6 L18.2 17 L18.6 19.4 L19 21.4 L19.3 23.1 L19.7 24.3 L20.1 25 L20.4 25.2 L20.8 25.2 L21.2 24.8 L21.5 24.3 L21.9 23.6 L22.3 22.9 L22.7 22.3 L23 21.7 L23.4 21.2 L23.8 20.8 L24.1 20.4 L24.5 20.2 L24.9 20 L25.2 19.8 L25.6 19.7 L26 19.7 L26.4 19.6 L26.7 19.6' stroke='%23F9A03F' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
   <p class="lede">Datasets published by the project in open formats, starting with the structure inventory that powers the dashboard. All files live in this site's public repository, so links are stable and versioned; new datasets will be added here as they are released.</p>
   <table class="dl-table">
     <tr><th>Dataset</th><th>Records</th><th>Description</th><th>Download</th></tr>
-    <tr><td>NBI bridges</td><td class="count">25,975</td>
+    <tr><td>National Bridge Inventory by FHWA</td><td class="count">25,975</td>
         <td>California highway bridges from the FHWA National Bridge Inventory, 2025: location, county, facility carried and feature crossed, year built and reconstructed, lanes, traffic, construction type, span count and lengths, skew, condition ratings for deck, superstructure, substructure, channel and culvert, and each bridge's HAZUS fragility class. The dashboard shows 25,974; one record has no usable coordinates and appears in the CSV only.</td>
         <td><a href="data/bridges.json" download>JSON</a> · <a href="data/nbi_bridges.csv" download>CSV</a></td></tr>
     <tr><td>CSMIP Instrumented Buildings</td><td class="count">61</td>
@@ -39,7 +39,7 @@
   <p>A fragility set gives, for each class of structure, the ground motion at which damage becomes likely. Sets are published as data files so the curves and the assumptions behind them can be inspected.</p>
   <table class="dl-table">
     <tr><th>Set</th><th>Applies to</th><th>Description</th><th>Download</th></tr>
-    <tr><td>HAZUS highway bridges</td><td>NBI bridges</td>
+    <tr><td>HAZUS highway bridges</td><td>National Bridge Inventory by FHWA</td>
         <td>The 28 highway bridge classes of FEMA's Hazus Earthquake Model (Technical Manual, Hazus 6.1, Section 7.1): median spectral acceleration at 1.0 second for slight, moderate, extensive and complete damage, lognormal with a dispersion of 0.6, with the manual's adjustments for skew and number of spans. Every bridge is assigned a class from its NBI fields. These are generic curves for screening an inventory. They do not reflect seismic retrofits, which the NBI does not record, and 3,571 of the records are culverts, for which bridge curves are a rough fit at best.</td>
         <td><a href="data/fragility/hazus_highway_bridges.json" download>JSON</a></td></tr>
   </table>
