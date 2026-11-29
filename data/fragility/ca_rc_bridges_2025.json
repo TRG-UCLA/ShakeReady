@@ -81,14 +81,14 @@
    "id": "CB-01",
    "topic": "Which bridges the set is applied to",
    "choice": "Bridges whose main structure is recorded as continuous concrete or continuous prestressed concrete, of box beam or girder design (multiple, or single or spread), with two or more main spans. Every other bridge gets no estimate from this set.",
-   "basis": "The curves used are for continuous, multi-span concrete box-girder bridges (Mangalathu 2017). The inventory codes for simply supported concrete and prestressed concrete describe a different structural system. Prestressed box girders are included because the source classes are defined by era, spans, bents, abutments and column shape, not by how the deck is reinforced; this is ours to judge and is open to review.",
+   "basis": "The curves used are for continuous, multi-span concrete box-girder bridges (Mangalathu 2017). The inventory codes for simply supported concrete and prestressed concrete describe a different structural system. The paper says the models are for reinforced concrete bridges carried on columns, and that they do not cover skewed or curved decks, pier walls, column-pile shafts, steel decks, or the irregular multi-frame bridges of interchanges. The inventory records skew but none of the others, so the set is applied to bridges it may not suit; this is stated among the limits. The paper does not say whether prestressed box girders belong. They are included because the source classes turn on era, spans, bents, abutments and column shape, and the deck is modeled as elastic; this is ours to judge and is open to review.",
    "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
   },
   {
    "id": "CB-02",
    "topic": "Design era",
    "choice": "From the year built: 1970 or earlier, 1971 to 1990, 1991 or later. The year of reconstruction is not used.",
-   "basis": "The database labels its eras \"pre-1970\", \"1971-1990\" and \"post-1991\", which leaves 1970 unassigned. The source study's eras turn on the design changes that followed the 1971 San Fernando and 1989 Loma Prieta earthquakes, so 1970 goes with the first era. A bridge retrofitted since is still treated as of the era it was built in.",
+   "basis": "The paper and the database label the eras 'pre 1970', '1971-1990' and 'post 1991', which leaves 1970 and 1991 unassigned. The paper ties the eras to the design changes that followed the 1971 San Fernando and 1989 Loma Prieta earthquakes, and gives a bridge built in 1980 as an example of the second era. So 1970 goes with the first era and 1991 with the third. A bridge retrofitted since is still treated as of the era it was built in.",
    "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
   },
   {
@@ -102,21 +102,21 @@
    "id": "CB-04",
    "topic": "Bent type and abutment type",
    "choice": "The user of the dashboard states them, and what is stated is applied to every bridge the set covers: single-column bents, two-column bents, or bents of three to five columns; diaphragm or seat abutments. Nothing is computed until both are stated.",
-   "basis": "The National Bridge Inventory records neither, and the curves differ greatly with both. A default would pass an assumption off as data. The assumption made is written into every table and shown beside every result.",
+   "basis": "The National Bridge Inventory records neither, and the curves differ greatly with both. A default would pass an assumption off as data. The assumption made is written into every table and shown beside every result. For the City of Los Angeles the authors of the database assigned groups from the inventory, from the FHWA's bridge element data (the number of columns) and from Google Street View (the abutment type); such data could replace the assumption where it exists, and has not been brought in.",
    "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
   },
   {
    "id": "CB-05",
    "topic": "Which of a group's alternative curves is used",
    "choice": "The curve from Mangalathu (2017) for circular columns: 36 curves, one for each era, span count, bent type and abutment type. The other 80 system-level curves of the database are not used.",
-   "basis": "The database gives two to nine alternative curves for a group, from different studies, and no weights for choosing among them. Mangalathu (2017) is the only source with a curve for every multi-span group and every bent type, and circular columns the only column shape it covers in all three eras, so results stay comparable across groups.",
+   "basis": "The database gives two to nine alternative curves for a group, from different studies, and no weights. Mangalathu (2017) is the only source with a curve for every multi-span group and every bent type, and circular columns the only column shape it covers in all three eras, so results stay comparable across groups. This departs from what the paper suggests: where the details of a bridge are unknown, it proposes drawing at random among a group's curves, and choosing by deck type and column shape where they are known. The rule here was fixed before the paper was read, and the departure was put to the project lead on 2026-11-29.",
    "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
   },
   {
    "id": "CB-06",
    "topic": "What is left out",
    "choice": "Single-span bridges, and the component-level models of the database.",
-   "basis": "The single-span curves are derived from studies of Brazilian bridges, which the database uses as a stand-in, and those for diaphragm abutments stop at moderate damage. The component-level models describe the same bridges as the system-level ones and must not be applied together with them.",
+   "basis": "The single-span curves come from a study of bridges in northeastern Brazil (Cavalcante et al. 2022), which the database takes as its source for single-span bridges; those for diaphragm abutments are the seat-abutment curves with modification factors. A single-span bridge with diaphragm abutments has neither columns nor seats, so in the database it can reach slight and moderate damage only. The paper intends these groups for California; whether to add them was put to the project lead on 2026-11-29. The component-level models describe the same bridges as the system-level ones and must not be applied together with them.",
    "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
   },
   {
@@ -130,7 +130,7 @@
    "id": "CB-08",
    "topic": "The copy of the database that was read",
    "choice": "The system-level curves as packaged in the NHERI SimCenter's Damage and Loss Model Library, version 3.2.",
-   "basis": "It records the row of DesignSafe PRJ-5910 (version 1) that each curve comes from and every correction made in packaging. None of the 36 curves used was corrected. DesignSafe itself could not be reached when the set was added.",
+   "basis": "It records the row of DesignSafe PRJ-5910 (version 1) that each curve comes from and every correction made in packaging. None of the 36 curves used was corrected. DesignSafe itself could not be reached when the set was added. The paper (Earthquake Spectra 41(4), 3234-3253) was read on 2026-11-29 in the copy its authors posted; it prints no curve values to compare with.",
    "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
   }
  ],

@@ -367,8 +367,22 @@ into ShakeReady?". It is the database of Chen, Xie, Wu, Burton, Padgett and Zsar
   from the NHERI SimCenter's packaged copy (simcenter-dlml 3.2 from PyPI), kept under `data/sources/`. That copy
   records each curve's row in the database and every correction; none of the 36 used was corrected, and the script
   stops if one ever is. If the owner supplies the DesignSafe files, compare the 36 curves with them.
+- **The paper was read on 2026-11-29** (the owner sent its address; the journal refused Claude's request, and the copy
+  its authors posted on ResearchGate could be read). What it settles and what it opens:
+  the era boundaries as built agree with it; it says the models are for reinforced concrete bridges on columns and do
+  not cover skewed or curved decks, pier walls, column-pile shafts or interchange bridges, and that column shear and
+  lap-splice failure are not modeled (now among the limits); it is silent on prestressed box girders.
+  **Two things in it go against what was built, and were put to the owner that day; he has not answered:**
+  (1) where a bridge's details are unknown the authors propose drawing at random among a group's alternative curves,
+  not fixing on one source, which on this site would mean averaging the probabilities over the group's curves with
+  equal weight, and offering two bent types (single-column, multi-column) as the database has them, in place of three;
+  (2) the single-span groups are meant for California, and a single-span bridge with diaphragm abutments stops at
+  moderate damage by construction, having neither columns nor seats, so "incomplete" was the wrong word for them.
+  **A source for bent type exists:** for the City of Los Angeles the authors assigned groups from the FHWA's bridge
+  element data (the number of columns) and from Google Street View (the abutment type), and two of them at UCLA (Wu
+  and Burton) have since built a bridge exposure inventory for Los Angeles. The owner was told.
 - **Not done:** the other 80 system-level curves; the component-level models; single-span bridges; any real source of
-  bent and abutment types (Caltrans may hold one); an entry on the Code page.
+  bent and abutment types; an entry on the Code page.
 
 ## More building inventories: examined 2026-11-27, nothing built or decided
 

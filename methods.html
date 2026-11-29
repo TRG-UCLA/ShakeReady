@@ -80,6 +80,7 @@
     <li>The probability of each damage state follows from the curve and the hazard layer's value at the bridge, as for the HAZUS classes, without HAZUS's adjustments for skew and span count.</li>
   </ol>
   <p>The assumption matters a great deal. For bridges built in 1970 or earlier with three or more spans, the median for extensive damage is 0.83 g with single-column bents and diaphragm abutments, and 0.22 g with two-column bents and seat abutments. HAZUS uses 0.55 g for the same bridges, before its adjustments.</p>
+  <p>By their authors' account the curves are for reinforced concrete bridges carried on columns. They do not cover skewed or curved decks, pier walls, column-pile shafts or the multi-frame bridges of interchanges, none of which the inventory can tell apart from the rest, so the set is applied to some bridges it does not suit. The models behind the curves capture flexural damage of columns but not shear or lap-splice failure, which may be common in the oldest bridges; estimates for bridges built before 1971 may therefore be low.</p>
   <p>The curves are read from the NHERI SimCenter's packaged copy of the database (Damage and Loss Model Library, version 3.2), kept unchanged in this repository. <a href="https://github.com/TRG-UCLA/ShakeReady/blob/main/tools/ca_rc_bridges.py" rel="noopener">tools/ca_rc_bridges.py</a> selects them, builds the set the dashboard reads, and computes a reference table that anyone can run.</p>
   <h3 id="ca-rc-decisions">Choices made in applying this set</h3>
   <div id="cb-decisions-out"></div>
