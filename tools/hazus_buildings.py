@@ -84,8 +84,8 @@ CHOICES = [
      "choice": "The parallelogram through the peak points, with sides at the elastic stiffness and at the tangent stiffness of the capacity curve at the peak.",
      "basis": "The manual defines the area as that of a symmetric push and pull of the capacity curve but gives no formula, and refers to Tokas and Lobo (2008) for the approach in Hazus. This is the formula of Cao and Petersen (2006), as written out by Steelman and Hajjar and in the SimCenter's code."},
     {"id": "HB-04", "topic": "Equation 5-10: hysteretic damping as a percentage",
-     "choice": "The term Area / (2 pi D A) is multiplied by 100 before it is added to the elastic damping.",
-     "basis": "Equations 5-7 and 5-8 take damping as a percentage: both reduction factors equal 1 at 5. Equation 5-10 as printed adds the fraction Area / (2 pi D A), which cannot exceed 0.64, to a percentage, which would make hysteretic damping and the degradation factors of Table 5-42 immaterial. The SimCenter's code adds the fraction as printed (the line that multiplies by 100 is commented out there), so results will differ from it."},
+     "choice": "The term Area / (2 pi D A) of Equation 5-10 is a fraction of critical damping. It is multiplied by 100, to make it a percentage, before it is added to the elastic damping.",
+     "basis": "The term is the equivalent viscous damping of a hysteresis loop: the energy dissipated in one cycle, divided by 4 pi times the strain energy at the peak. It cannot exceed 2/pi, about 0.64. Three things show that a percentage is meant. The manual says its reduction factors, Equations 5-7 and 5-8, take damping 'expressed as a percentage' (section 5.6.1.1), and both equal 1 at a value of 5. ATC-40 (1996) writes the corresponding term as 63.7 times the loop ratio, in percent, 63.7 being 100 times 2/pi. And the manual's Figure 5-7 shows demand spectra for degradation factors of 0.8, 0.4 and 0.2 meeting a capacity curve at about 2, 3 and 4 inches; added as a fraction, the term would change the damping by under half a percentage point and the three spectra could not be told apart. The printed equation leaves the conversion out. The project lead confirmed this reading on 2026-11-29. The NHERI SimCenter's code, as of 2026-11-18, adds the fraction as printed (its line that multiplies by 100 is commented out), so results differ from that code's."},
     {"id": "HB-05", "topic": "Effective damping along the demand spectrum",
      "choice": "Each trial point on the capacity curve is tested against the demand spectrum reduced for that point's own effective damping, which also sets the period at which the acceleration and velocity domains meet (Equation 5-14). Beyond the period TVD the damping is that of the capacity-curve point whose period is TVD.",
      "basis": "Equations 5-11 to 5-14 name the damping at each transition period but the manual does not describe the search for the intersection."},
@@ -349,6 +349,8 @@ def self_test():
         assert cap.loop_area(dy) == 0 and cap.loop_area(0.5 * dy) == 0
         assert abs(cap.loop_area(2 * du) - 4 * au * (2 * du - au / cap.ke)) < 1e-12              # elastic-plastic loop past ultimate
         assert cap.effective_damping(dy, 7.0, 0.5) == 7.0
+        # hysteretic damping is a percentage (HB-04): at the ultimate point it adds whole percentage points, not hundredths of one
+        assert cap.effective_damping(du, 7.0, 0.5) - 7.0 > 5.0 and cap.effective_damping(du, 7.0, 0.5, as_percentage=False) - 7.0 < 0.5
         assert cap.effective_damping(3 * du, 7.0, 1.0) < 7.0 + 100 * 2 / math.pi                 # under the limit of a full plastic loop
     for lvl in LEVELS:
         for typ in TYPES:

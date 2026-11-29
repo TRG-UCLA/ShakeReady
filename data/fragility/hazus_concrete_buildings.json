@@ -97,8 +97,8 @@
   {
    "id": "HB-04",
    "topic": "Equation 5-10: hysteretic damping as a percentage",
-   "choice": "The term Area / (2 pi D A) is multiplied by 100 before it is added to the elastic damping.",
-   "basis": "Equations 5-7 and 5-8 take damping as a percentage: both reduction factors equal 1 at 5. Equation 5-10 as printed adds the fraction Area / (2 pi D A), which cannot exceed 0.64, to a percentage, which would make hysteretic damping and the degradation factors of Table 5-42 immaterial. The SimCenter's code adds the fraction as printed (the line that multiplies by 100 is commented out there), so results will differ from it.",
+   "choice": "The term Area / (2 pi D A) of Equation 5-10 is a fraction of critical damping. It is multiplied by 100, to make it a percentage, before it is added to the elastic damping.",
+   "basis": "The term is the equivalent viscous damping of a hysteresis loop: the energy dissipated in one cycle, divided by 4 pi times the strain energy at the peak. It cannot exceed 2/pi, about 0.64. Three things show that a percentage is meant. The manual says its reduction factors, Equations 5-7 and 5-8, take damping 'expressed as a percentage' (section 5.6.1.1), and both equal 1 at a value of 5. ATC-40 (1996) writes the corresponding term as 63.7 times the loop ratio, in percent, 63.7 being 100 times 2/pi. And the manual's Figure 5-7 shows demand spectra for degradation factors of 0.8, 0.4 and 0.2 meeting a capacity curve at about 2, 3 and 4 inches; added as a fraction, the term would change the damping by under half a percentage point and the three spectra could not be told apart. The printed equation leaves the conversion out. The project lead confirmed this reading on 2026-11-29. The NHERI SimCenter's code, as of 2026-11-18, adds the fraction as printed (its line that multiplies by 100 is commented out), so results differ from that code's.",
    "status": "In use. Approved by the project lead on 2026-11-28; open to review."
   },
   {

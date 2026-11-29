@@ -52,6 +52,11 @@ several (data, code, publications, people, projects).
 - **The choices behind the Hazus building methods are approved.** On 2026-11-27 the owner was shown the five points the
   manual leaves open, with what each changes, and on 2026-11-28 answered "build". They are HB-01 to HB-09 in
   `tools/hazus_buildings.py` and on the Methods page. Change one only at his word.
+- **Hysteretic damping is a percentage (HB-04), by the manual's intent.** The owner, 2026-11-29: "Let's follow the manual's
+  intent and implement this into ShakeReady as intended." That is how it was already built. Equation 5-10 prints the
+  term as a fraction; the manual's own text ("expressed as a percentage"), ATC-40's 63.7, and the manual's Figure 5-7
+  show a percentage is meant. The reasons are in HB-04. Do not "correct" the code to match the printed equation or the
+  SimCenter's.
 - **Fragilities are matched to inventories in the Damage part.** The owner, 2026-11-27: an inventory may have no
   fragilities, one set, or several alternatives. Where it has none, the site gives the shaking at each item for
   download, so that people can do their own damage analysis elsewhere, perhaps with fragilities they do not wish to
