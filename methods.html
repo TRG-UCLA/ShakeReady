@@ -69,6 +69,21 @@
   <h3 id="damage-decisions">Choices made in estimating damage</h3>
   <div id="dmg-decisions-out"></div>
 
+  <h2 id="damage-ca-rc">Damage to bridges: a second set of curves, for concrete box girders</h2>
+  <p>Beside the HAZUS classes, the dashboard offers curves from the database of Chen, Xie, Wu, Burton, Padgett and Zsarnóczay (2025) for reinforced concrete bridges in California (Earthquake Spectra 41(4); <a href="https://doi.org/10.17603/ds2-c73m-nj37" rel="noopener">DesignSafe PRJ-5910</a>). One set is applied at a time.</p>
+  <p>The database sorts bridges into groups by design era, number of spans, bent type and abutment type, and gives each group several alternative curves from different studies. Each curve is lognormal in the spectral acceleration at 1.0 second, for the same four damage states as HAZUS.</p>
+  <ol>
+    <li>The set is applied to bridges recorded as continuous concrete or continuous prestressed concrete box girders with two or more main spans: 5,942 of the 25,974 bridges. Every other bridge gets no estimate from it.</li>
+    <li>The year built gives the design era, and the number of main spans the span group.</li>
+    <li><strong>The National Bridge Inventory records neither bent type nor abutment type.</strong> Whoever uses the dashboard states them, and what is stated is applied to every bridge the set covers. Nothing is estimated until both are stated, and every table and popup names what was assumed. The results show what the shaking would do if all those bridges were built that way. They are not a finding about any one bridge.</li>
+    <li>Of a group's alternative curves, the one from Mangalathu (2017) for circular columns is used: the only source with a curve for every group.</li>
+    <li>The probability of each damage state follows from the curve and the hazard layer's value at the bridge, as for the HAZUS classes, without HAZUS's adjustments for skew and span count.</li>
+  </ol>
+  <p>The assumption matters a great deal. For bridges built in 1970 or earlier with three or more spans, the median for extensive damage is 0.83 g with single-column bents and diaphragm abutments, and 0.22 g with two-column bents and seat abutments. HAZUS uses 0.55 g for the same bridges, before its adjustments.</p>
+  <p>The curves are read from the NHERI SimCenter's packaged copy of the database (Damage and Loss Model Library, version 3.2), kept unchanged in this repository. <a href="https://github.com/TRG-UCLA/ShakeReady/blob/main/tools/ca_rc_bridges.py" rel="noopener">tools/ca_rc_bridges.py</a> selects them, builds the set the dashboard reads, and computes a reference table that anyone can run.</p>
+  <h3 id="ca-rc-decisions">Choices made in applying this set</h3>
+  <div id="cb-decisions-out"></div>
+
   <h2 id="damage-buildings">Damage to concrete buildings</h2>
   <p>Each of the 1,451 concrete buildings of the LA Times inventory has a HAZUS fragility class, assigned by A. Nigdelioglu, Z. Tuna Deger and E. Taciroglu: shear wall (C2) or frame with masonry infill (C3); low-, mid- or high-rise; Low-Code or Pre-Code. The dashboard offers two ways of estimating their structural damage, both from the Hazus Earthquake Model Technical Manual (Hazus 6.1, July 2024). One is applied at a time.</p>
   <h3 id="damage-buildings-method1">Method 1: capacity spectrum</h3>
@@ -133,6 +148,7 @@ Promise.all([
   document.getElementById("inv-decisions-out").innerHTML = decisionTable(P.inventory_decisions);
   document.getElementById("dmg-decisions-out").innerHTML = decisionTable(P.damage_decisions || []);
   document.getElementById("hb-decisions-out").innerHTML = decisionTable(P.building_fragility_decisions || []);
+  document.getElementById("cb-decisions-out").innerHTML = decisionTable(P.bridge_group_fragility_decisions || []);
   document.getElementById("hm-decisions-out").innerHTML = decisionTable(P.hazard_decisions || []);
   document.getElementById("sb-decisions-out").innerHTML = decisionTable(P.scenario_decisions || []);
   const T = P.tools && P.tools["SR-HazardMaker"];

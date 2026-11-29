@@ -66,6 +66,16 @@
    "sha256": "1771aa9ccd8077b2ba7c6045499b0e8cb48fff5ccc6b3f426d197241431d9818",
    "bytes": 216064,
    "note": "1,451 rows, numbered 1 to 1,454 with 486, 820 and 983 absent. Used to check the inventory published here, which was built from a KMZ of the same data: every building agrees on address, building type, design level, story count, construction year and position."
+  },
+  "dlml-ca-rc-bridges": {
+   "title": "California RC Bridges 2025 (Chen et al.): Systems. The system-level curves of the database of second-generation fragility models for reinforced concrete bridges in California, as packaged in the NHERI SimCenter Damage and Loss Model Library, version 3.2",
+   "publisher": "Database: S. Chen, Y. Xie, C. Wu, H. V. Burton, J. E. Padgett and Á. Zsarnóczay, DesignSafe-CI, PRJ-5910, version 1, Open Data Commons Attribution License. Packaging: NHERI SimCenter",
+   "url": "https://doi.org/10.17603/ds2-c73m-nj37",
+   "file_url": "https://github.com/NHERI-SimCenter/DamageAndLossModelLibrary/releases/tag/v3.2",
+   "retrieved_utc": "2026-11-29",
+   "sha256": "4fc2f17553d19444fbf90b8e640f78ed5eae4782992cad86bc57614d4d133e8d",
+   "bytes": 18238,
+   "note": "Taken from the Python package simcenter-dlml 3.2 (seismic/transportation_network/portfolio/California RC Bridges 2025). The checksum is that of fragility.csv; fragility.json, kept beside it, records for each curve the row of the database it comes from and every correction made in packaging. The database itself, on DesignSafe, could not be reached when the set was added. The paper describing it is Earthquake Spectra 41(4), 3234-3253, doi:10.1177/87552930251343634."
   }
  },
  "datasets": [
@@ -133,6 +143,22 @@
     "Transcribe the classification scheme (Table 7-1), the K3D coefficients (Table 7-2) and the median values (Table 7-6).",
     "Implement Equations 7-1 to 7-4 and the damage algorithm for ground shaking.",
     "Record every choice made where the manual is silent or inconsistent (decisions HZ-01 to HZ-11)."
+   ]
+  },
+  {
+   "id": "ca-rc-bridge-fragility",
+   "title": "Fragility curves for California concrete box-girder bridges (Chen et al. 2025)",
+   "files": [
+    "data/fragility/ca_rc_bridges_2025.json",
+    "data/sources/dlml_3.2_california_rc_bridges_2025_systems/fragility.csv",
+    "data/sources/dlml_3.2_california_rc_bridges_2025_systems/fragility.json"
+   ],
+   "source": "dlml-ca-rc-bridges",
+   "script": "tools/ca_rc_bridges.py",
+   "processing": [
+    "Keep the packaged copy of the system-level curves unchanged (116 curves in 26 groups).",
+    "Select, by script, the 36 curves of Mangalathu (2017) for circular columns: one for each design era, span count (two; three or more), bent type (single-column; two-column; three to five columns) and abutment type (diaphragm; seat). The script stops if a curve is missing, is not lognormal in Sa(1.0 s), or was corrected in packaging (decision CB-05).",
+    "Write them, with the rules for applying them to the bridge inventory and the choices made (decisions CB-01 to CB-08), to data/fragility/ca_rc_bridges_2025.json."
    ]
   },
   {
@@ -305,6 +331,10 @@
    "result": "The shaking tables the dashboard offers were compared with tools/shaking_reference.py, written apart from the dashboard, on made-up test layers that are not published: a scenario, and a hazard map at one of its two levels. For all 25,974 bridges, the 61 CSMIP buildings and the 1,451 LA Times buildings, every value in the CSV is identical to the reference, blanks outside the layer included, and the GeoJSON holds the same values. A table downloaded with a filter applied holds exactly the structures shown. After the Damage part was rebuilt for this (2026-11-27), the bridge damage table again equals the reference for all 25,974 bridges and, row for row, what the dashboard gave before."
   },
   {
+   "check": "Second bridge fragility set against an independent implementation",
+   "result": "For the curves of Chen et al. (2025), the damage table the dashboard offers was compared with the reference in tools/ca_rc_bridges.py on made-up test layers that are not published, under four pairs of assumed bent and abutment types. For all 25,974 bridges every value of every row is identical, including the rows with no curve in the set and those outside the hazard layer. A table downloaded with a county filter applied holds exactly the bridges shown. With HAZUS chosen again, the HAZUS table still equals its own reference."
+  },
+  {
    "check": "Hazus building tables and equations",
    "result": "For the six concrete building types, the rows of Hazus 6.1 Tables 5-14, 5-15, 5-39, 5-40 and 5-42 were read from the manual's text by script and compared with images of the pages. For all twelve classes the equivalent-PGA medians and the drift thresholds also equal the NHERI SimCenter library's own transcription. The equations are images in the manual and were read by eye from the rendered pages. A self-test confirms that each capacity curve passes through its control points with the right slopes, that both damping reduction factors equal 1 at 5% damping, and that Equation 5-6 returns the tabulated medians at the reference spectrum shape. The manual has no worked example for buildings to reproduce."
   },
@@ -357,6 +387,7 @@
   "NBI values are as submitted by the owning agencies. No value has been corrected.",
   "The building layers date from 2017 and have not been updated.",
   "Six of the CSMIP instrumented buildings are marked as from the original site's non-ductile layer. The other 55 were never classified; the mark is not a statement that they are ductile.",
+  "The second set of bridge curves (Chen et al. 2025) covers continuous concrete box girders of two or more spans only, 5,942 of the 25,974 bridges. Its results rest on a bent type and an abutment type that the user assumes for all of them, because the inventory records neither; they show what the shaking would do under that assumption and are not findings about individual bridges. One of several alternative curves per group is used (decision CB-05).",
   "Damage to the concrete buildings is estimated for classes of buildings, with the hazard values as the layer gives them and no adjustment for the ground at each site. The capacity-spectrum method rests on choices the manual leaves open (decisions HB-01 to HB-09); its results differ from those of the NHERI SimCenter's code, which treats hysteretic damping differently (HB-04). The manual gives the equivalent-PGA curves as guidance only.",
   "The Los Angeles concrete buildings carry their HAZUS fragility class and its parameters, but the dashboard does not yet estimate damage to buildings. The parameters are read against a building's drift or spectral displacement, which a hazard layer does not give directly; how that is to be estimated is not yet decided."
  ],

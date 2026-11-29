@@ -1,9 +1,9 @@
 {
  "about": "Provenance of the data published by ShakeReady: sources, processing, recorded decisions, checks and file checksums.",
  "release": "2026-11-17",
- "generated_utc": "2026-11-29T19:19:46Z",
+ "generated_utc": "2026-11-29T20:33:21Z",
  "repository": "https://github.com/TRG-UCLA/ShakeReady",
- "code_version": "5a1d3cd19b0b3b6ad69b4be4294ab1266cf0c814",
+ "code_version": "363d10b2b7e3c7de605ba561c6ef52ac5a4de913",
  "code_version_note": "The repository commit in place when this file was generated. The commit that publishes this file is the next one.",
  "prepared_by": "ShakeReady's code, namely the bridge inventory builder, the HAZUS bridge fragilities and the damage calculation, was made by E. Taciroglu, as was SR-HazardMaker. The processing, transcription and checks described here were carried out in November 2026 with an AI assistant (Claude, made by Anthropic) working at his direction. Values taken from published documents were transcribed and then compared against those documents by script.",
  "sources": {
@@ -70,6 +70,16 @@
    "sha256": "1771aa9ccd8077b2ba7c6045499b0e8cb48fff5ccc6b3f426d197241431d9818",
    "bytes": 216064,
    "note": "1,451 rows, numbered 1 to 1,454 with 486, 820 and 983 absent. Used to check the inventory published here, which was built from a KMZ of the same data: every building agrees on address, building type, design level, story count, construction year and position."
+  },
+  "dlml-ca-rc-bridges": {
+   "title": "California RC Bridges 2025 (Chen et al.): Systems. The system-level curves of the database of second-generation fragility models for reinforced concrete bridges in California, as packaged in the NHERI SimCenter Damage and Loss Model Library, version 3.2",
+   "publisher": "Database: S. Chen, Y. Xie, C. Wu, H. V. Burton, J. E. Padgett and Á. Zsarnóczay, DesignSafe-CI, PRJ-5910, version 1, Open Data Commons Attribution License. Packaging: NHERI SimCenter",
+   "url": "https://doi.org/10.17603/ds2-c73m-nj37",
+   "file_url": "https://github.com/NHERI-SimCenter/DamageAndLossModelLibrary/releases/tag/v3.2",
+   "retrieved_utc": "2026-11-29",
+   "sha256": "4fc2f17553d19444fbf90b8e640f78ed5eae4782992cad86bc57614d4d133e8d",
+   "bytes": 18238,
+   "note": "Taken from the Python package simcenter-dlml 3.2 (seismic/transportation_network/portfolio/California RC Bridges 2025). The checksum is that of fragility.csv; fragility.json, kept beside it, records for each curve the row of the database it comes from and every correction made in packaging. The database itself, on DesignSafe, could not be reached when the set was added. The paper describing it is Earthquake Spectra 41(4), 3234-3253, doi:10.1177/87552930251343634."
   }
  },
  "datasets": [
@@ -171,6 +181,37 @@
      "sha256": "2070c2a8bd94d0f21a6969298123b2a919bc708429b99483bb1145b6bf7ff752",
      "bytes": 12331,
      "records": 28
+    }
+   ]
+  },
+  {
+   "id": "ca-rc-bridge-fragility",
+   "title": "Fragility curves for California concrete box-girder bridges (Chen et al. 2025)",
+   "source": "dlml-ca-rc-bridges",
+   "script": "tools/ca_rc_bridges.py",
+   "processing": [
+    "Keep the packaged copy of the system-level curves unchanged (116 curves in 26 groups).",
+    "Select, by script, the 36 curves of Mangalathu (2017) for circular columns: one for each design era, span count (two; three or more), bent type (single-column; two-column; three to five columns) and abutment type (diaphragm; seat). The script stops if a curve is missing, is not lognormal in Sa(1.0 s), or was corrected in packaging (decision CB-05).",
+    "Write them, with the rules for applying them to the bridge inventory and the choices made (decisions CB-01 to CB-08), to data/fragility/ca_rc_bridges_2025.json."
+   ],
+   "published_files": [
+    {
+     "path": "data/fragility/ca_rc_bridges_2025.json",
+     "sha256": "59eae5a4bc2ad00158d68fcc1d2f650ee1d060b49a2c00cfe1ea0058d7573257",
+     "bytes": 22752,
+     "records": null
+    },
+    {
+     "path": "data/sources/dlml_3.2_california_rc_bridges_2025_systems/fragility.csv",
+     "sha256": "4fc2f17553d19444fbf90b8e640f78ed5eae4782992cad86bc57614d4d133e8d",
+     "bytes": 18238,
+     "records": 116
+    },
+    {
+     "path": "data/sources/dlml_3.2_california_rc_bridges_2025_systems/fragility.json",
+     "sha256": "b76c3e58466b6b8e7c20f19818a7d5280cdec2381d712e7a65afd95cd31bd6d5",
+     "bytes": 374530,
+     "records": null
     }
    ]
   },
@@ -367,6 +408,64 @@
    "choice": "0.32 and 9.8, as printed in Equations 4-2, 4-3 and 5-15.",
    "basis": "They are rounded forms of the exact values (0.3198 and 9.779 for inches and g). The printed values are kept so that the calculation is the manual's.",
    "status": "In use. Approved by the project lead on 2026-11-28; open to review."
+  }
+ ],
+ "bridge_group_fragility_decisions": [
+  {
+   "id": "CB-01",
+   "topic": "Which bridges the set is applied to",
+   "choice": "Bridges whose main structure is recorded as continuous concrete or continuous prestressed concrete, of box beam or girder design (multiple, or single or spread), with two or more main spans. Every other bridge gets no estimate from this set.",
+   "basis": "The curves used are for continuous, multi-span concrete box-girder bridges (Mangalathu 2017). The inventory codes for simply supported concrete and prestressed concrete describe a different structural system. Prestressed box girders are included because the source classes are defined by era, spans, bents, abutments and column shape, not by how the deck is reinforced; this is ours to judge and is open to review.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-02",
+   "topic": "Design era",
+   "choice": "From the year built: 1970 or earlier, 1971 to 1990, 1991 or later. The year of reconstruction is not used.",
+   "basis": "The database labels its eras \"pre-1970\", \"1971-1990\" and \"post-1991\", which leaves 1970 unassigned. The source study's eras turn on the design changes that followed the 1971 San Fernando and 1989 Loma Prieta earthquakes, so 1970 goes with the first era. A bridge retrofitted since is still treated as of the era it was built in.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-03",
+   "topic": "Number of spans",
+   "choice": "The count of main spans: two, or three or more. Approach spans are not counted.",
+   "basis": "The groups distinguish two spans from three or more. The inventory does not say whether a long bridge is one frame or several; every bridge is treated as a single frame.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-04",
+   "topic": "Bent type and abutment type",
+   "choice": "The user of the dashboard states them, and what is stated is applied to every bridge the set covers: single-column bents, two-column bents, or bents of three to five columns; diaphragm or seat abutments. Nothing is computed until both are stated.",
+   "basis": "The National Bridge Inventory records neither, and the curves differ greatly with both. A default would pass an assumption off as data. The assumption made is written into every table and shown beside every result.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-05",
+   "topic": "Which of a group's alternative curves is used",
+   "choice": "The curve from Mangalathu (2017) for circular columns: 36 curves, one for each era, span count, bent type and abutment type. The other 80 system-level curves of the database are not used.",
+   "basis": "The database gives two to nine alternative curves for a group, from different studies, and no weights for choosing among them. Mangalathu (2017) is the only source with a curve for every multi-span group and every bent type, and circular columns the only column shape it covers in all three eras, so results stay comparable across groups.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-06",
+   "topic": "What is left out",
+   "choice": "Single-span bridges, and the component-level models of the database.",
+   "basis": "The single-span curves are derived from studies of Brazilian bridges, which the database uses as a stand-in, and those for diaphragm abutments stop at moderate damage. The component-level models describe the same bridges as the system-level ones and must not be applied together with them.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-07",
+   "topic": "No adjustment of the curves",
+   "choice": "The medians and dispersions are used as given, with no adjustment for skew, span count or the ground at the site. The ground motion is the hazard layer's Sa(1.0 s) at the bridge.",
+   "basis": "The database gives no adjustment factors. The source study defines Sa(1.0 s) as the RotD50 value at 5% damping; a hazard layer may define it otherwise, and its own statement applies. Decision DMG-03 covers the site condition.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-08",
+   "topic": "The copy of the database that was read",
+   "choice": "The system-level curves as packaged in the NHERI SimCenter's Damage and Loss Model Library, version 3.2.",
+   "basis": "It records the row of DesignSafe PRJ-5910 (version 1) that each curve comes from and every correction made in packaging. None of the 36 curves used was corrected. DesignSafe itself could not be reached when the set was added.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
   }
  ],
  "inventory_decisions": [
@@ -752,6 +851,10 @@
    "result": "The shaking tables the dashboard offers were compared with tools/shaking_reference.py, written apart from the dashboard, on made-up test layers that are not published: a scenario, and a hazard map at one of its two levels. For all 25,974 bridges, the 61 CSMIP buildings and the 1,451 LA Times buildings, every value in the CSV is identical to the reference, blanks outside the layer included, and the GeoJSON holds the same values. A table downloaded with a filter applied holds exactly the structures shown. After the Damage part was rebuilt for this (2026-11-27), the bridge damage table again equals the reference for all 25,974 bridges and, row for row, what the dashboard gave before."
   },
   {
+   "check": "Second bridge fragility set against an independent implementation",
+   "result": "For the curves of Chen et al. (2025), the damage table the dashboard offers was compared with the reference in tools/ca_rc_bridges.py on made-up test layers that are not published, under four pairs of assumed bent and abutment types. For all 25,974 bridges every value of every row is identical, including the rows with no curve in the set and those outside the hazard layer. A table downloaded with a county filter applied holds exactly the bridges shown. With HAZUS chosen again, the HAZUS table still equals its own reference."
+  },
+  {
    "check": "Hazus building tables and equations",
    "result": "For the six concrete building types, the rows of Hazus 6.1 Tables 5-14, 5-15, 5-39, 5-40 and 5-42 were read from the manual's text by script and compared with images of the pages. For all twelve classes the equivalent-PGA medians and the drift thresholds also equal the NHERI SimCenter library's own transcription. The equations are images in the manual and were read by eye from the rendered pages. A self-test confirms that each capacity curve passes through its control points with the right slopes, that both damping reduction factors equal 1 at 5% damping, and that Equation 5-6 returns the tabulated medians at the reference spectrum shape. The manual has no worked example for buildings to reproduce."
   },
@@ -804,6 +907,7 @@
   "NBI values are as submitted by the owning agencies. No value has been corrected.",
   "The building layers date from 2017 and have not been updated.",
   "Six of the CSMIP instrumented buildings are marked as from the original site's non-ductile layer. The other 55 were never classified; the mark is not a statement that they are ductile.",
+  "The second set of bridge curves (Chen et al. 2025) covers continuous concrete box girders of two or more spans only, 5,942 of the 25,974 bridges. Its results rest on a bent type and an abutment type that the user assumes for all of them, because the inventory records neither; they show what the shaking would do under that assumption and are not findings about individual bridges. One of several alternative curves per group is used (decision CB-05).",
   "Damage to the concrete buildings is estimated for classes of buildings, with the hazard values as the layer gives them and no adjustment for the ground at each site. The capacity-spectrum method rests on choices the manual leaves open (decisions HB-01 to HB-09); its results differ from those of the NHERI SimCenter's code, which treats hysteretic damping differently (HB-04). The manual gives the equivalent-PGA curves as guidance only.",
   "The Los Angeles concrete buildings carry their HAZUS fragility class and its parameters, but the dashboard does not yet estimate damage to buildings. The parameters are read against a building's drift or spectral displacement, which a hazard layer does not give directly; how that is to be estimated is not yet decided."
  ]

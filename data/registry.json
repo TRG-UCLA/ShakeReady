@@ -9,7 +9,7 @@
    "color": "#F9A03F",
    "visible": true,
    "unit": ["bridge", "bridges"],
-   "fragilities": ["hazus-highway-bridges"],
+   "fragilities": ["hazus-highway-bridges", "ca-rc-bridges-2025"],
    "filters": [
     {"id": "yb", "type": "range", "field": "year_built", "label": "Year built", "words": ["from", "to"], "min": 1800, "max": 2030},
     {"id": "yr", "type": "range", "field": "year_recon", "label": "Year reconstructed", "words": ["from", "to"], "min": 1800, "max": 2030, "missing": "zero"},
@@ -92,6 +92,7 @@
  ],
  "fragilities": [
   {"id": "hazus-highway-bridges", "title": "HAZUS highway bridges", "file": "data/fragility/hazus_highway_bridges.json", "method": "hazus-bridges"},
+  {"id": "ca-rc-bridges-2025", "title": "Box girders (Chen et al. 2025)", "file": "data/fragility/ca_rc_bridges_2025.json", "method": "lognormal-by-group"},
   {"id": "hazus-buildings-capacity-spectrum", "title": "Hazus Method 1: capacity spectrum", "file": "data/fragility/hazus_concrete_buildings.json", "method": "hazus-capacity-spectrum"},
   {"id": "hazus-buildings-equivalent-pga", "title": "Hazus Method 2: equivalent PGA (guidance only)", "file": "data/fragility/hazus_concrete_buildings.json", "method": "hazus-equivalent-pga"}
  ]

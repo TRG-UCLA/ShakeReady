@@ -295,7 +295,7 @@ def check_shaking(page):
     seen = lambda: [page.is_visible(f'#dmg-block-{b}') for b, _, _ in blocks]
     page.click('#tab-inventory'); open_section(page, 'nbi-bridges'); page.click('#inv-nbi-bridges .btn-reset'); page.click('#tab-damage')
     check('Damage part: only the inventory that is turned on has a block, and its fragility choice', seen() == [True, False, False] and not page.is_visible('#dmg-none') and not page.is_visible('#frag-latimes-concrete'), seen())
-    check('Damage part: the fragility choice is there for the bridges', page.is_visible('#fragility') and page.locator('#fragility option').all_inner_texts() == ['HAZUS highway bridges', 'None: shaking values only'], page.locator('#fragility option').all_inner_texts())
+    check('Damage part: the fragility choice is there for the bridges', page.is_visible('#fragility') and page.locator('#fragility option').all_inner_texts() == ['HAZUS highway bridges', 'Box girders (Chen et al. 2025)', 'None: shaking values only'], page.locator('#fragility option').all_inner_texts())
     page.click('#tab-inventory'); page.check('#lyr-csmip-buildings'); page.check('#lyr-latimes-concrete'); page.click('#tab-damage')
     check('Damage part: a block for each inventory turned on', seen() == [True, True, True], seen())
     page.select_option('#frag-latimes-concrete', value='')            # no fragilities for now: this part is about the shaking values
@@ -404,6 +404,62 @@ def check_buildings(page):
     page.click('#tab-inventory'); page.uncheck(f'#lyr-{K}'); page.click('#tab-damage')
     check('building damage: turning the inventory off removes its block and its choice', not page.is_visible(BLOCK) and not page.is_visible(f'#frag-{K}'))
 
+# ------------------------------------------------------------------ the bridges' second set, against tools/ca_rc_bridges.py
+def bridge_group_reference(site, bents, abutments, hazard, level=None):
+    import csv, io
+    out = subprocess.run([sys.executable, 'tools/ca_rc_bridges.py', 'table', bents, abutments, f'hazards/{hazard}.json'] + ([level] if level else []),
+                         cwd=site, capture_output=True, text=True, check=True).stdout
+    rows = list(csv.reader(io.StringIO(out)))
+    return rows[0], rows[1:]
+
+def check_bridge_sets(page):
+    """The bridges offer a second set whose curves need two assumptions; with them stated, its table is the reference's."""
+    def get():
+        with page.expect_download() as d: page.click('#dmg-download')
+        return d.value.suggested_filename, open(d.value.path(), encoding='utf-8').read()
+    choose_hazard(page, 'test-scenario')
+    check('second bridge set: with HAZUS nothing asks for assumptions', not page.is_visible('#crb-assume') and page.is_visible('#damage-controls'))
+    page.select_option('#fragility', value='ca-rc-bridges-2025'); page.wait_for_function("CRB !== null")
+    check('second bridge set: it asks for bents and abutments before it estimates anything', page.is_visible('#crb-bents') and page.is_visible('#crb-abut') and not page.is_visible('#damage-controls')
+          and 'Choose both' in page.inner_text('#crb-status') and f'Shaking at the {len(R):,} bridges shown' in page.inner_text('#dmg-shake-bridges') and not page.is_visible('#map-legend'), page.inner_text('#crb-status'))
+    check('second bridge set: the assumptions offered, with no default', page.locator('#crb-bents option').all_inner_texts() == ['Choose…', 'Single-column bents', 'Two-column bents', 'Bents of three to five columns']
+          and page.locator('#crb-abut option').all_inner_texts() == ['Choose…', 'Diaphragm abutments', 'Seat abutments'] and page.input_value('#crb-bents') == '' and page.input_value('#crb-abut') == '')
+    page.select_option('#crb-bents', value='TCB')
+    check('second bridge set: one assumption is not enough', not page.is_visible('#damage-controls') and page.evaluate("DMG.size") == 0)
+    for hazard, level, bents, abut in (('test-scenario', None, 'TCB', 'S'), ('test-map', 'rp2475', 'C1', 'D'), ('test-plain', None, 'MCB', 'D'), ('test-map', 'rp475', 'MCB', 'S')):
+        page.select_option('#crb-bents', value=bents); page.select_option('#crb-abut', value=abut)
+        choose_hazard(page, hazard, level)
+        name, text = get(); cols, rows = table_of(text); rcols, rrows = bridge_group_reference(SITE, bents, abut, hazard, level)
+        bad = [(a, b) for a, b in zip(rows, rrows) if a != b]
+        at = rcols.index('p_none'); est = [r for r in rrows if r[at] != '']; nocurve = sum(1 for r in rrows if r[-1].startswith('no curve')); outside = sum(1 for r in rrows if r[-1] == 'outside the hazard layer')
+        check(f'second bridge set {hazard}/{level}, {bents}/{abut}: the table equals the reference for all {len(rrows)} ({len(est)} estimated, {nocurve} with no curve, {outside} outside the layer)',
+              cols == rcols and len(rows) == len(rrows) == len(R) and not bad and len(est) + nocurve + outside == len(R) and bents in name and name.endswith('.csv'), (name, len(rows), len(bad), [(x, y) for x, y in zip(*bad[0]) if x != y][:5] if bad else ''))
+        sums = [sum(float(r[at + i]) for r in est) for i in range(5)]
+        txt = page.inner_text('#dmg-summary'); got = [int(re.search(rf'{n}\s+([\d,]+)', txt).group(1).replace(',', '')) for n in ('None', 'Slight', 'Moderate', 'Extensive', 'Complete')]
+        check(f'second bridge set {hazard}/{level}, {bents}/{abut}: the summary on the page', all(abs(g - x) <= 1 for g, x in zip(got, sums)) and f'No curve in this set for the bridge\t{nocurve:,}' in txt
+              and (outside == 0 or f'No estimate (outside the hazard layer)\t{outside:,}' in txt) and 'Assumed for every bridge the set covers' in txt, (got, [round(x, 1) for x in sums], txt[-220:]))
+    lines = text.splitlines()
+    check('second bridge set: the table states the assumption and the choices', any(l.startswith('# ASSUMED for every bridge the set covers, because the inventory does not record them: bents of three to five columns, seat abutments') for l in lines)
+          and any(l.startswith('# Recorded choices in effect: CB-01, CB-02, CB-03, CB-04, CB-05, CB-06, CB-07, CB-08, DMG-01') for l in lines) and not any('${' in l or 'undefined' in l for l in lines), [l for l in lines if l.startswith('# ASSUMED') or l.startswith('# Recorded')])
+    pops = page.evaluate("""() => { const strip = h => h.replace(/<[^>]+>/g, ' '); return [strip(damageBlock(B.rows.find(r => DMG.get(r).p))), strip(damageBlock(B.rows.find(r => DMG.get(r).why)))]; }""")
+    check("second bridge set: a covered bridge's popup says what it was taken as", all(t in pops[0] for t in ('Chen et al. 2025', 'Taken as:', 'assumed', 'Chance of extensive or complete damage')), pops[0][:260])
+    check("second bridge set: an uncovered bridge's popup says why", 'has no curve for this bridge:' in pops[1], pops[1])
+    ctx = urllib.parse.parse_qs(urllib.parse.urlparse(page.get_attribute('#dmg-report', 'href')).query)['context'][0]
+    check('second bridge set: the report link names the set and the assumption', 'Fragility set: Box girders (Chen et al. 2025); assumed: bents of three to five columns, seat abutments' in ctx, ctx)
+    check('second bridge set: the map legend and the tab follow', page.is_visible('#map-legend') and page.inner_text('#tabsub-damage') == 'Extensive or worse')
+    page.click('#tab-inventory'); open_section(page, 'nbi-bridges'); do(page, 'nbi-bridges', [('select', 'county', 'Los Angeles')]); page.click('#tab-damage')
+    name, text = get(); cols, rows = table_of(text); rcols, rrows = bridge_group_reference(SITE, 'MCB', 'S', 'test-map', 'rp475')
+    want = [r for r in rrows if r[rcols.index('county')] == 'Los Angeles']
+    check('second bridge set: a filtered table holds exactly the bridges shown', rows == want and len(want) == sum(1 for r in R if county(r) == 'Los Angeles'), (len(rows), len(want)))
+    page.click('#tab-inventory'); page.click('#inv-nbi-bridges .btn-reset'); page.click('#tab-damage')
+    page.select_option('#fragility', value='hazus-highway-bridges'); page.wait_for_timeout(300)
+    name, text = get()
+    check('second bridge set: back to HAZUS, its table is the HAZUS reference and nothing is assumed', not page.is_visible('#crb-assume') and page.is_visible('#damage-controls') and 'No curve in this set' not in page.inner_text('#dmg-summary')
+          and 'Assumed' not in page.inner_text('#dmg-summary') and compare(SITE, {'test-map/rp475': text}, verbose=False), name)
+    page.select_option('#fragility', value='')
+    check('second bridge set: with None, the shaking values', not page.is_visible('#damage-controls') and not page.is_visible('#crb-assume') and 'Shaking at the' in page.inner_text('#dmg-shake-bridges'))
+    page.select_option('#fragility', value='hazus-highway-bridges')
+
 def run():
     with browser_page(SITE) as page:
         page.wait_for_function("INV.length === 3 && INV.every(s => s.ready)", timeout=60000)
@@ -498,6 +554,7 @@ def run():
         check('report link carries the selection', 'Bridges: 3,549 of 25,974; filters: County: Los Angeles' in ctx, ctx)
         check_shaking(page)
         check_buildings(page)
+        check_bridge_sets(page)
         check('no page errors', not page.errors, page.errors)
 
 

@@ -239,6 +239,12 @@ footer a{color:var(--muted)}
         <div class="dmg-head"><span class="chip" id="dmg-chip-bridges"></span><span class="inv-name" id="dmg-name-bridges">National Bridge Inventory by FHWA</span><span class="inv-count" id="dmg-count-bridges"></span></div>
         <div class="inv-body">
         <div class="frow"><label for="fragility">Fragilities</label><select id="fragility"></select></div>
+        <div id="crb-assume" hidden>
+          <p class="haz-note">This set covers continuous concrete box-girder bridges of two or more spans. Its curves depend on bent type and abutment type, which the inventory does not record. State them here: what you state is applied to every bridge the set covers.</p>
+          <div class="frow"><label for="crb-bents">Bents, assumed</label><select id="crb-bents"><option value="">Choose…</option></select></div>
+          <div class="frow"><label for="crb-abut">Abutments, assumed</label><select id="crb-abut"><option value="">Choose…</option></select></div>
+          <p class="haz-note" id="crb-status"></p>
+        </div>
         <div id="damage-controls">
           <div class="frow"><label for="dmg-metric">Color bridges by</label>
             <select id="dmg-metric">
@@ -417,11 +423,68 @@ function bridgeDamage(r){
   res.state50 = s50;                                                           // the worst state reached with at least a 50% chance
   return res;
 }
-const damageActive = () => !!(HAZ && LEVEL && HZ && document.getElementById("fragility").value);
+/* the bridges' fragility set now chosen. A second kind of set, "lognormal-by-group", gives curves for groups of bridges that the
+   inventory can only partly tell apart; what it cannot tell (bent type, abutment type) the user states (decision CB-04) */
+let CRB = null;                                  // the content of such a set, loaded when it is first chosen
+const bridgeSet = () => (REG.fragilities || []).find(f => f.id === document.getElementById("fragility").value) || null;
+const ownGroups = () => { const f = bridgeSet(); return !!f && f.method === "lognormal-by-group"; };
+const crbChoice = () => ({bents: document.getElementById("crb-bents").value, abut: document.getElementById("crb-abut").value});
+const damageActive = () => !!(HAZ && LEVEL && document.getElementById("fragility").value && (ownGroups() ? CRB && crbChoice().bents && crbChoice().abut : HZ));
 function computeDamage(){
   DMG = new Map();
   if (!B || !damageActive()) return;
-  for (const r of B.rows) DMG.set(r, bridgeDamage(r));
+  const own = ownGroups();
+  for (const r of B.rows) DMG.set(r, own ? crbDamage(r) : bridgeDamage(r));
+}
+/* the group of a bridge by era and span count, or why the set has no curve for it (decisions CB-01 to CB-03; mirrors tools/ca_rc_bridges.py) */
+function crbGroup(r){
+  const a = CRB.applies, n = r[F.spans_main], y = r[F.year_built];
+  if (!a.materials.includes(B.kinds[r[F.kind_i]]) || !a.designs.includes(B.types[r[F.type_i]])) return {why: "not a continuous concrete box girder"};
+  if (n < a.min_spans) return {why: "a single span"};
+  if (!y || y < 1800) return {why: "no year built on record"};
+  return {key: `${CRB.eras.find(e => e.to === null || y <= e.to).id}.${n === 2 ? "S2" : "S3P"}`};
+}
+function crbDamage(r){
+  const g = crbGroup(r), res = {sa10: hazAt(LEVEL.measures.SA1P0, r[F.lat], r[F.lng]), sa03: null};
+  if (!g.key){ res.why = g.why; return res; }
+  const c = crbChoice();
+  res.group = `${g.key}.${c.bents}.${c.abut}`; res.curve = CRB.curves[res.group];
+  if (res.sa10 === null) return res;
+  const ex = res.sa10 <= 0 ? [0, 0, 0, 0] : res.curve.medians.map((v, i) => phi(Math.log(res.sa10 / v) / res.curve.betas[i]));
+  for (let i = 1; i < 4; i++) ex[i] = Math.min(ex[i], ex[i - 1]);                    // a worse state is never the more likely to be reached
+  const p = [1 - ex[0], ex[0] - ex[1], ex[1] - ex[2], ex[2] - ex[3], ex[3]];
+  res.ex = ex; res.p = p; res.pext = p[3] + p[4];
+  let best = 0; for (let i = 1; i < 5; i++) if (p[i] > p[best]) best = i;
+  res.state = best;
+  let acc = 0, s50 = 0; for (let i = 4; i >= 1; i--){ acc += p[i]; if (acc >= 0.5){ s50 = i; break; } }
+  res.state50 = s50;
+  return res;
+}
+const crbLabel = id => id ? CRB.assumptions.bents.concat(CRB.assumptions.abutments).find(x => x.id === id).label.toLowerCase() : "";
+const crbAssumed = () => `${crbLabel(crbChoice().bents)}, ${crbLabel(crbChoice().abut)}`;
+function crbGroupText(key){                        // "built in 1970 or earlier, three or more spans, two-column bents, seat abutments"
+  const [era, spans, bents, abut] = key.split(".");
+  return `${CRB.eras.find(e => e.id === era).label}, ${CRB.spans[spans]}, ${crbLabel(bents)}, ${crbLabel(abut)}`;
+}
+/* show or hide what the chosen set needs, and say where things stand */
+function syncBridgeSet(){
+  const own = ownGroups(), box = document.getElementById("crb-assume");
+  box.hidden = !own;
+  document.getElementById("damage-controls").hidden = !(document.getElementById("fragility").value && (!own || (CRB && crbChoice().bents && crbChoice().abut)));
+  if (!own) return;
+  const f = bridgeSet(), status = document.getElementById("crb-status");
+  if (!CRB){
+    status.textContent = "Loading the fragilities…";
+    fragFile(f.file).then(data => {
+      CRB = data;
+      for (const [id, list] of [["crb-bents", data.assumptions.bents], ["crb-abut", data.assumptions.abutments]])
+        document.getElementById(id).innerHTML = `<option value="">Choose…</option>` + list.map(o => `<option value="${esc(o.id)}">${esc(o.label)}</option>`).join("");
+      syncBridgeSet(); refreshHazardViews();
+    }).catch(() => { status.textContent = "The fragility file could not be loaded. Refresh to retry."; });
+    return;
+  }
+  const c = crbChoice();
+  status.textContent = c.bents && c.abut ? "" : "Choose both to see estimates. Until then the shaking values are given.";
 }
 /* probability of reaching or exceeding a damage state: 1 slight, 2 moderate, 3 extensive, 4 complete */
 const exceedance = (d, k) => k === 1 ? 1 - d.p[0] : k === 2 ? d.p[2] + d.p[3] + d.p[4] : k === 3 ? d.p[3] + d.p[4] : d.p[4];
@@ -443,14 +506,15 @@ function damageBlock(r){
   const d = DMG.get(r);
   if (!damageActive() || !d) return "";
   const where = `${esc(HAZ.title)}${HAZ.levels.length > 1 ? ", " + esc(LEVEL.label) : ""}`;
-  if (!d.p) return `<div class="pop-dmg"><b>Damage estimate:</b> none. This bridge lies outside the area covered by the hazard layer (${where}).</div>`;
-  return `<div class="pop-dmg"><b>Shaking here:</b> Sa(1.0 s) ${d.sa10.toFixed(3)} g` + (d.sa03 !== null ? `, Sa(0.3 s) ${d.sa03.toFixed(3)} g` : "") + `<br>`
+  if (!d.p) return `<div class="pop-dmg"><b>Damage estimate:</b> none. ` + (d.why ? `The fragility set chosen has no curve for this bridge: ${esc(d.why)}.` : `This bridge lies outside the area covered by the hazard layer (${where}).`) + `</div>`;
+  return `<div class="pop-dmg">` + (d.curve ? `<b>${esc(CRB.name)}</b><br><span class="pop-note">Taken as: ${esc(crbGroupText(d.group))}. The bent and abutment types are assumed; the inventory does not record them. Median Sa(1.0 s), g: ${d.curve.medians.map(v => v.toFixed(2)).join(", ")}.</span><br>` : "")
+    + `<b>Shaking here:</b> Sa(1.0 s) ${d.sa10.toFixed(3)} g` + (d.sa03 !== null ? `, Sa(0.3 s) ${d.sa03.toFixed(3)} g` : "") + `<br>`
     + `<span class="pop-note">${where}. ${esc(HAZ.site_condition)}.</span><br>`
     + `<b>Chance of any damage:</b> ${pct(1 - d.p[0])}<br><b>Chance of extensive or complete damage:</b> ${pct(d.pext)}<br>`
     + `<table><tr><th>Damage state</th><th>Exactly this</th><th>This or worse</th></tr>`
     + STATES.map((s, i) => `<tr><td>${s}</td><td>${pct(d.p[i])}</td><td>${i === 0 ? "" : pct(exceedance(d, i))}</td></tr>`).join("") + `</table>`
     + `<span class="pop-note">` + (HAZ.kind === "probabilistic" ? "Evaluated at this site's own hazard level, not for a single earthquake. " : "")
-    + `<a href="methods.html#damage" target="_blank" rel="noopener">Source and method</a></span></div>`;
+    + `<a href="methods.html#${d.curve ? "damage-ca-rc" : "damage"}" target="_blank" rel="noopener">Source and method</a></span></div>`;
 }
 
 function bridgePopup(r){
@@ -724,11 +788,13 @@ function renderBridges(){
 function renderDamageSummary(rows){
   const box = document.getElementById("dmg-summary");
   if (!damageActive()){ box.innerHTML = ""; return; }
-  const sums = [0, 0, 0, 0, 0]; let without = 0;
-  for (const r of rows){ const d = DMG.get(r); if (d && d.p) d.p.forEach((v, i) => sums[i] += v); else without++; }
+  const sums = [0, 0, 0, 0, 0]; let without = 0, nocurve = 0;
+  for (const r of rows){ const d = DMG.get(r); if (d && d.p) d.p.forEach((v, i) => sums[i] += v); else if (d && d.why) nocurve++; else without++; }
   box.innerHTML = `Expected number of bridges in each damage state, of the ${fmt(rows.length)} shown:`
     + `<table>` + STATES.map((s, i) => `<tr><td><i style="background:${STATE_COLORS[i]}"></i>${s}</td><td>${fmt(Math.round(sums[i]))}</td></tr>`).join("")
+    + (nocurve ? `<tr><td>No curve in this set for the bridge</td><td>${fmt(nocurve)}</td></tr>` : "")
     + (without ? `<tr><td>No estimate (outside the hazard layer)</td><td>${fmt(without)}</td></tr>` : "") + `</table>`
+    + (ownGroups() ? `<span class="haz-note">Assumed for every bridge the set covers: ${esc(crbAssumed())}.</span>` : "")
     + (document.getElementById("dmg-metric").value === "pex" ? (() => {
         const k = mappedState(); let expected = 0, likely = 0;
         for (const r of rows){ const d = DMG.get(r); if (d && d.p){ const v = exceedance(d, k); expected += v; if (v >= 0.5) likely++; } }
@@ -802,7 +868,7 @@ function updateReportLink(){
   const a = document.getElementById("dmg-report"); if (!a || !HAZ || !BR) return;
   const metric = document.getElementById("dmg-metric"), frag = document.getElementById("fragility");
   const ctx = [`Page: Regional analysis (${location.origin}${location.pathname})`, `Hazard layer: ${HAZ.title} (id ${HAZ.id}, ${HAZ.kind})` + (LEVEL ? `; level: ${LEVEL.label}` : ""),
-    `Ground condition of the layer: ${HAZ.site_condition}`, `Fragility set: ${frag.selectedOptions[0] ? frag.selectedOptions[0].textContent : ""}`,
+    `Ground condition of the layer: ${HAZ.site_condition}`, `Fragility set: ${frag.selectedOptions[0] ? frag.selectedOptions[0].textContent : ""}` + (ownGroups() && damageActive() ? `; assumed: ${crbAssumed()}` : ""),
     `Bridges colored by: ${metric.selectedOptions[0].textContent}` + (metric.value === "pex" ? ` (${document.getElementById("dmg-state").selectedOptions[0].textContent})` : ""),
     `Bridges: ${fmt(BR.shown.length)} of ${fmt(BR.records.length)}; filters: ${filterText(BR) || "none"}`].join("\n");
   a.href = "https://github.com/TRG-UCLA/ShakeReady/issues/new?" + new URLSearchParams({template: "problem.yml", title: `Problem: Regional analysis, ${HAZ.title}`, context: ctx});
@@ -930,10 +996,48 @@ function damageCsv(rows, prov){
   ].filter(l => l !== null).map(l => l === "" ? "#" : "# " + l);
   return head.concat([DMG_COLUMNS.join(",")], rows.map(damageRow)).join("\n") + "\n";
 }
+const CRB_COLUMNS = ["structure_number", "latitude", "longitude", "county", "year_built", "main_material", "main_design", "main_spans", "group", "curve", "sa10_g",
+  "median_slight_g", "median_moderate_g", "median_extensive_g", "median_complete_g", "beta_slight", "beta_moderate", "beta_extensive", "beta_complete",
+  "p_none", "p_slight", "p_moderate", "p_extensive", "p_complete", "p_slight_or_worse", "p_moderate_or_worse", "p_extensive_or_worse",
+  "most_likely_state", "state_with_50pct_chance_or_worse", "note"];
+function crbRow(r){
+  const d = DMG.get(r);
+  const head = [r[F.structure_num], r[F.lat].toFixed(5), r[F.lng].toFixed(5), B.counties[r[F.county_i]], r[F.year_built], B.kinds[r[F.kind_i]], B.types[r[F.type_i]], r[F.spans_main]];
+  if (d.why) return head.concat(["", "", f4(d.sa10)], Array(18).fill(""), ["no curve in this set: " + d.why]).map(csvCell).join(",");
+  const mid = [d.group, d.curve.id, f4(d.sa10)].concat(d.curve.medians.map(f4), d.curve.betas.map(f4));
+  if (!d.p) return head.concat(mid, Array(10).fill(""), ["outside the hazard layer"]).map(csvCell).join(",");
+  return head.concat(mid, d.p.map(f4), [f4(d.ex[0]), f4(d.ex[1]), f4(d.ex[2])], [STATES[d.state], STATES[d.state50], ""]).map(csvCell).join(",");
+}
+function crbCsv(rows, prov){
+  const now = new Date().toISOString().replace(/\.\d+Z$/, "Z"), site = location.origin + location.pathname.replace(/[^/]*$/, "");
+  const choices = CRB.decisions.map(d => d.id).concat(prov && prov.damage_decisions ? prov.damage_decisions.map(d => d.id).filter(id => id !== "DMG-10") : []);
+  const head = [
+    `ShakeReady bridge damage estimates, bridge by bridge: ${CRB.name}`,
+    `Generated ${now} from ${site}dashboard.html`,
+    `Bridges: ${rows.length} of ${B.rows.length} in the inventory (those shown on the dashboard when the table was made)`,
+    `Filters in effect: ${filterText(BR) || "none"}`,
+    "",
+    ...hazardLines("bridge"),
+    "",
+    `Inventory: ${B.source}, ${B.state}, ${B.source_year}` + (B.provenance ? `. Source file ${B.provenance.source_file}, SHA-256 ${B.provenance.source_sha256}` : ""),
+    `Fragility set: ${CRB.name}. ${CRB.source}. ${CRB.license}`,
+    `Read from: ${CRB.read_from}`,
+    `ASSUMED for every bridge the set covers, because the inventory does not record them: ${crbAssumed()}`,
+    `Method: each bridge of continuous concrete box-girder design with two or more spans is put in a group by the year it was built and its number of spans, and by the bent and abutment types assumed. The group's curve gives the probability of reaching each damage state from Sa(1.0 s) at the bridge, lognormally. Bridges of any other kind have no curve in this set`,
+    `Recorded choices in effect: ${choices.join(", ")}. Each is explained at ${site}methods.html`,
+    "Code: ShakeReady's dashboard and tools/ca_rc_bridges.py, made by E. Taciroglu (https://github.com/TRG-UCLA/ShakeReady)",
+    prov ? `Data release ${prov.release}; provenance record generated ${prov.generated_utc}; ${site}data/provenance.json` : null,
+    "Limits: the curves describe groups of bridges, not individual structures. The bent and abutment types are an assumption applied to all, not a record of any bridge. Retrofits are not reflected. Only ground shaking is considered. No adjustment is made for the ground at each site.",
+    "",
+    "Columns: group is the bridge's group as era, spans, bents and abutments (E1 built in 1970 or earlier, E2 1971 to 1990, E3 1991 or later; S2 two spans, S3P three or more; C1 single-column bents, TCB two-column, MCB three to five columns; D diaphragm abutments, S seat). curve is the identifier of the curve in the source. sa10_g is spectral acceleration at 1.0 s at the bridge, in g. median_* and beta_* are the curve's medians, in g, and lognormal standard deviations. p_none to p_complete are the probabilities of each damage state and sum to 1. p_slight_or_worse, p_moderate_or_worse and p_extensive_or_worse are the chances of reaching that state or a worse one. most_likely_state is the single most likely state; state_with_50pct_chance_or_worse is the worst state reached with at least an even chance. note says why a row has no estimate."
+  ].filter(l => l !== null).map(l => l === "" ? "#" : "# " + l);
+  return head.concat([CRB_COLUMNS.join(",")], rows.map(crbRow)).join("\n") + "\n";
+}
 function downloadDamage(){
   if (!damageActive()) return;
   const rows = BR.shown;
   fetch("data/provenance.json").then(r => r.json()).catch(() => null).then(prov => {
+    if (ownGroups()){ const c = crbChoice(); saveFile(`shakeready_bridge_damage_ca-box-girders_${c.bents}_${c.abut}_${HAZ.id}${HAZ.levels.length > 1 ? "_" + LEVEL.id : ""}.csv`, crbCsv(rows, prov), "text/csv"); return; }
     const blob = new Blob([damageCsv(rows, prov)], {type: "text/csv"});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `shakeready_bridge_damage_${HAZ.id}${HAZ.levels.length > 1 ? "_" + LEVEL.id : ""}.csv`;
@@ -1404,10 +1508,9 @@ document.getElementById("hazard-file").addEventListener("change", async e => {
   }
 });
 document.getElementById("hazlevel").addEventListener("change", e => { LEVEL = HAZ.levels.find(lv => lv.id === e.target.value); refreshHazardViews(); });
-document.getElementById("fragility").addEventListener("change", () => {
-  document.getElementById("damage-controls").hidden = !document.getElementById("fragility").value;
-  refreshHazardViews();
-});
+document.getElementById("fragility").addEventListener("change", () => { syncBridgeSet(); refreshHazardViews(); });
+document.getElementById("crb-bents").addEventListener("change", () => { syncBridgeSet(); refreshHazardViews(); });
+document.getElementById("crb-abut").addEventListener("change", () => { syncBridgeSet(); refreshHazardViews(); });
 document.getElementById("dmg-metric").addEventListener("change", () => { renderBridges(); renderLegends(); });
 document.getElementById("dmg-state").addEventListener("change", () => { renderBridges(); renderLegends(); });
 document.getElementById("haz-show").addEventListener("change", () => { drawHazardOverlay(); renderLegends(); });

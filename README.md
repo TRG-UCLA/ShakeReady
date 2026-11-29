@@ -19,6 +19,7 @@ Interactive map of California bridges and seismically instrumented buildings —
 - `tools/damage_reference.py` — independent reference calculation of the bridge damage table
 - `tools/hazus_buildings.py` — Hazus's two building-damage methods for the twelve concrete classes: the tables and equations read from the manual, the choices made where it is silent, a self-test, and the writer of `data/fragility/hazus_concrete_buildings.json`, which the dashboard reads (made by E. Taciroglu)
 - `tools/building_damage_reference.py` — independent reference for the building damage table the dashboard offers (made by E. Taciroglu)
+- `tools/ca_rc_bridges.py` — the second fragility set of the bridges: selects curves for concrete box girders from the database of Chen et al. (2025), records the choices made, writes `data/fragility/ca_rc_bridges_2025.json`, and computes the reference damage table (made by E. Taciroglu)
 - `tools/shaking_reference.py` — independent reference for the shaking values the dashboard offers for every inventory (made by E. Taciroglu)
 - `tools/build_csmip_buildings.py` — builds the CSMIP Instrumented Buildings inventory from the two layers as first archived (made by E. Taciroglu)
 - `tools/tests/` — checks of the dashboard made in a browser: every filter against independent counts, the damage table against the reference; see its README
@@ -77,7 +78,8 @@ A `geojson-points` inventory may also describe its popup: `popup.title` (the att
 Without one, the popup lists every attribute as recorded.
 
 An inventory's `fragilities` lists the fragility sets (described under `fragilities` at the end of the registry) that can be
-applied to it: none, one or several. A set names its `file` and its `method`: `hazus-bridges` for the bridge inventory;
+applied to it: none, one or several. A set names its `file` and its `method`: `hazus-bridges` for the bridge inventory, or `lognormal-by-group` for a set whose
+curves are for groups of bridges and whose file says how a bridge is put in a group and what the user must assume;
 `hazus-capacity-spectrum` or `hazus-equivalent-pga` for an inventory of buildings whose features carry a class of the
 set's file (the file names the attribute under `class_field`). An inventory's `table_fields` are the attributes its
 damage table carries beside the class. The Damage part of the dashboard has one block for each inventory that is turned on

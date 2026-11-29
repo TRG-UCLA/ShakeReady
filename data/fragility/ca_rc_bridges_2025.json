@@ -1,0 +1,715 @@
+{
+ "id": "ca-rc-bridges-2025",
+ "name": "California concrete box-girder bridges (Chen et al. 2025)",
+ "source": "Chen, S., Y. Xie, C. Wu, H. V. Burton, J. E. Padgett and Á. Zsarnóczay (2025). Second-generation component and system-level seismic fragility models for reinforced concrete bridges in California. Earthquake Spectra 41(4), 3234-3253. Database: DesignSafe-CI, PRJ-5910, version 1, doi:10.17603/ds2-c73m-nj37. Curves used: those of Mangalathu (2017), Performance Based Grouping and Fragility Analysis of Box-Girder Bridges in California, PhD thesis, Georgia Institute of Technology",
+ "source_url": "https://doi.org/10.17603/ds2-c73m-nj37",
+ "license": "Open Data Commons Attribution License (the database)",
+ "read_from": "NHERI SimCenter Damage and Loss Model Library, version 3.2: seismic/transportation_network/portfolio/California RC Bridges 2025 (kept under data/sources/dlml_3.2_california_rc_bridges_2025_systems)",
+ "implemented_by": "E. Taciroglu, in tools/ca_rc_bridges.py of ShakeReady",
+ "damage_states": [
+  "None",
+  "Slight",
+  "Moderate",
+  "Extensive",
+  "Complete"
+ ],
+ "measure": "SA1P0",
+ "applies": {
+  "materials": [
+   "Continuous Concrete",
+   "Continuous Prestressed Concrete"
+  ],
+  "designs": [
+   "Box Beam or Girders, Multiple",
+   "Box Beam or Girders, Single or Spread"
+  ],
+  "min_spans": 2
+ },
+ "eras": [
+  {
+   "id": "E1",
+   "to": 1970,
+   "label": "built in 1970 or earlier"
+  },
+  {
+   "id": "E2",
+   "to": 1990,
+   "label": "built from 1971 to 1990"
+  },
+  {
+   "id": "E3",
+   "to": null,
+   "label": "built in 1991 or later"
+  }
+ ],
+ "spans": {
+  "S2": "two spans",
+  "S3P": "three or more spans"
+ },
+ "assumptions": {
+  "bents": [
+   {
+    "id": "C1",
+    "label": "Single-column bents"
+   },
+   {
+    "id": "TCB",
+    "label": "Two-column bents"
+   },
+   {
+    "id": "MCB",
+    "label": "Bents of three to five columns"
+   }
+  ],
+  "abutments": [
+   {
+    "id": "D",
+    "label": "Diaphragm abutments"
+   },
+   {
+    "id": "S",
+    "label": "Seat abutments"
+   }
+  ]
+ },
+ "curves_in_database": 116,
+ "curves_used": 36,
+ "transcription": "The medians and dispersions were read by script from the packaged copy of the database, not typed. The script stops if a curve it uses is missing, is not lognormal in Sa(1.0 s), or was corrected in packaging.",
+ "verification": "A self-test checks that each of the 36 curves has rising medians, that the group of a bridge follows the stated rules, and that the probabilities of the five states sum to 1. The database gives no worked example to reproduce.",
+ "decisions": [
+  {
+   "id": "CB-01",
+   "topic": "Which bridges the set is applied to",
+   "choice": "Bridges whose main structure is recorded as continuous concrete or continuous prestressed concrete, of box beam or girder design (multiple, or single or spread), with two or more main spans. Every other bridge gets no estimate from this set.",
+   "basis": "The curves used are for continuous, multi-span concrete box-girder bridges (Mangalathu 2017). The inventory codes for simply supported concrete and prestressed concrete describe a different structural system. Prestressed box girders are included because the source classes are defined by era, spans, bents, abutments and column shape, not by how the deck is reinforced; this is ours to judge and is open to review.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-02",
+   "topic": "Design era",
+   "choice": "From the year built: 1970 or earlier, 1971 to 1990, 1991 or later. The year of reconstruction is not used.",
+   "basis": "The database labels its eras \"pre-1970\", \"1971-1990\" and \"post-1991\", which leaves 1970 unassigned. The source study's eras turn on the design changes that followed the 1971 San Fernando and 1989 Loma Prieta earthquakes, so 1970 goes with the first era. A bridge retrofitted since is still treated as of the era it was built in.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-03",
+   "topic": "Number of spans",
+   "choice": "The count of main spans: two, or three or more. Approach spans are not counted.",
+   "basis": "The groups distinguish two spans from three or more. The inventory does not say whether a long bridge is one frame or several; every bridge is treated as a single frame.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-04",
+   "topic": "Bent type and abutment type",
+   "choice": "The user of the dashboard states them, and what is stated is applied to every bridge the set covers: single-column bents, two-column bents, or bents of three to five columns; diaphragm or seat abutments. Nothing is computed until both are stated.",
+   "basis": "The National Bridge Inventory records neither, and the curves differ greatly with both. A default would pass an assumption off as data. The assumption made is written into every table and shown beside every result.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-05",
+   "topic": "Which of a group's alternative curves is used",
+   "choice": "The curve from Mangalathu (2017) for circular columns: 36 curves, one for each era, span count, bent type and abutment type. The other 80 system-level curves of the database are not used.",
+   "basis": "The database gives two to nine alternative curves for a group, from different studies, and no weights for choosing among them. Mangalathu (2017) is the only source with a curve for every multi-span group and every bent type, and circular columns the only column shape it covers in all three eras, so results stay comparable across groups.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-06",
+   "topic": "What is left out",
+   "choice": "Single-span bridges, and the component-level models of the database.",
+   "basis": "The single-span curves are derived from studies of Brazilian bridges, which the database uses as a stand-in, and those for diaphragm abutments stop at moderate damage. The component-level models describe the same bridges as the system-level ones and must not be applied together with them.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-07",
+   "topic": "No adjustment of the curves",
+   "choice": "The medians and dispersions are used as given, with no adjustment for skew, span count or the ground at the site. The ground motion is the hazard layer's Sa(1.0 s) at the bridge.",
+   "basis": "The database gives no adjustment factors. The source study defines Sa(1.0 s) as the RotD50 value at 5% damping; a hazard layer may define it otherwise, and its own statement applies. Decision DMG-03 covers the site condition.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  },
+  {
+   "id": "CB-08",
+   "topic": "The copy of the database that was read",
+   "choice": "The system-level curves as packaged in the NHERI SimCenter's Damage and Loss Model Library, version 3.2.",
+   "basis": "It records the row of DesignSafe PRJ-5910 (version 1) that each curve comes from and every correction made in packaging. None of the 36 curves used was corrected. DesignSafe itself could not be reached when the set was added.",
+   "status": "In use. Chosen when the set was added on 2026-11-29 at the project lead's request, and put to him that day; open to review."
+  }
+ ],
+ "curves": {
+  "E1.S2.C1.D": {
+   "id": "CRCB.E1.S2.C1.D.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.12,
+    0.3,
+    0.7,
+    1.06
+   ],
+   "betas": [
+    0.6,
+    0.61,
+    0.63,
+    0.62
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with two spans, single-column bents, and diaphragm abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E1.S2.C1.S": {
+   "id": "CRCB.E1.S2.C1.S.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.08,
+    0.15,
+    0.29,
+    0.42
+   ],
+   "betas": [
+    0.61,
+    0.59,
+    0.58,
+    0.58
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with two spans, single-column bents, and seat abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E1.S2.TCB.D": {
+   "id": "CRCB.E1.S2.C2P.D.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.08,
+    0.2,
+    0.47,
+    0.72
+   ],
+   "betas": [
+    0.63,
+    0.66,
+    0.71,
+    0.7
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with two spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E1.S2.TCB.S": {
+   "id": "CRCB.E1.S2.C2P.S.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.06,
+    0.11,
+    0.21,
+    0.3
+   ],
+   "betas": [
+    0.57,
+    0.6,
+    0.59,
+    0.59
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with two spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E1.S2.MCB.D": {
+   "id": "CRCB.E1.S2.C2P.D.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.07,
+    0.17,
+    0.44,
+    0.69
+   ],
+   "betas": [
+    0.82,
+    0.87,
+    1.11,
+    1.11
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with two spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E1.S2.MCB.S": {
+   "id": "CRCB.E1.S2.C2P.S.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.04,
+    0.08,
+    0.18,
+    0.26
+   ],
+   "betas": [
+    0.63,
+    0.62,
+    0.6,
+    0.6
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with two spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E1.S3P.C1.D": {
+   "id": "CRCB.E1.S3P.C1.D.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.12,
+    0.33,
+    0.83,
+    1.33
+   ],
+   "betas": [
+    0.61,
+    0.65,
+    0.7,
+    0.69
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with three or more spans, single-column bents, and diaphragm abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E1.S3P.C1.S": {
+   "id": "CRCB.E1.S3P.C1.S.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.1,
+    0.2,
+    0.38,
+    0.54
+   ],
+   "betas": [
+    0.5,
+    0.49,
+    0.49,
+    0.49
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with three or more spans, single-column bents, and seat abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E1.S3P.TCB.D": {
+   "id": "CRCB.E1.S3P.C2P.D.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.06,
+    0.15,
+    0.36,
+    0.56
+   ],
+   "betas": [
+    0.72,
+    0.77,
+    0.89,
+    0.89
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with three or more spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E1.S3P.TCB.S": {
+   "id": "CRCB.E1.S3P.C2P.S.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.05,
+    0.11,
+    0.22,
+    0.31
+   ],
+   "betas": [
+    0.62,
+    0.62,
+    0.6,
+    0.59
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with three or more spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E1.S3P.MCB.D": {
+   "id": "CRCB.E1.S3P.C2P.D.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.01,
+    0.04,
+    0.19,
+    0.4
+   ],
+   "betas": [
+    1.04,
+    0.98,
+    1.13,
+    1.13
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with three or more spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E1.S3P.MCB.S": {
+   "id": "CRCB.E1.S3P.C2P.S.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.01,
+    0.02,
+    0.11,
+    0.22
+   ],
+   "betas": [
+    1.15,
+    0.99,
+    0.82,
+    0.81
+   ],
+   "description": "Bridge system fragility for an Era 1 (pre-1970) bridge with three or more spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E2.S2.C1.D": {
+   "id": "CRCB.E2.S2.C1.D.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.15,
+    0.63,
+    1.45,
+    1.93
+   ],
+   "betas": [
+    0.68,
+    0.68,
+    0.69,
+    0.69
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with two spans, single-column bents, and diaphragm abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E2.S2.C1.S": {
+   "id": "CRCB.E2.S2.C1.S.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.11,
+    0.53,
+    0.99,
+    1.32
+   ],
+   "betas": [
+    0.58,
+    0.57,
+    0.65,
+    0.65
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with two spans, single-column bents, and seat abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E2.S2.TCB.D": {
+   "id": "CRCB.E2.S2.C2P.D.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.11,
+    0.42,
+    0.97,
+    1.27
+   ],
+   "betas": [
+    0.62,
+    0.61,
+    0.66,
+    0.66
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with two spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E2.S2.TCB.S": {
+   "id": "CRCB.E2.S2.C2P.S.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.08,
+    0.38,
+    0.77,
+    1.08
+   ],
+   "betas": [
+    0.51,
+    0.49,
+    0.55,
+    0.56
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with two spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E2.S2.MCB.D": {
+   "id": "CRCB.E2.S2.C2P.D.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.1,
+    0.33,
+    0.67,
+    0.86
+   ],
+   "betas": [
+    0.61,
+    0.6,
+    0.74,
+    0.74
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with two spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E2.S2.MCB.S": {
+   "id": "CRCB.E2.S2.C2P.S.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.07,
+    0.36,
+    0.73,
+    1.02
+   ],
+   "betas": [
+    0.49,
+    0.48,
+    0.59,
+    0.62
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with two spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E2.S3P.C1.D": {
+   "id": "CRCB.E2.S3P.C1.D.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.15,
+    0.59,
+    1.34,
+    1.79
+   ],
+   "betas": [
+    0.56,
+    0.54,
+    0.71,
+    0.71
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with three or more spans, single-column bents, and diaphragm abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E2.S3P.C1.S": {
+   "id": "CRCB.E2.S3P.C1.S.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.1,
+    0.52,
+    0.96,
+    1.34
+   ],
+   "betas": [
+    0.66,
+    0.65,
+    0.8,
+    0.81
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with three or more spans, single-column bents, and seat abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E2.S3P.TCB.D": {
+   "id": "CRCB.E2.S3P.C2P.D.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.09,
+    0.39,
+    0.82,
+    1.12
+   ],
+   "betas": [
+    0.62,
+    0.59,
+    0.89,
+    0.89
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with three or more spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E2.S3P.TCB.S": {
+   "id": "CRCB.E2.S3P.C2P.S.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.03,
+    0.28,
+    0.63,
+    1.02
+   ],
+   "betas": [
+    0.75,
+    0.66,
+    1.11,
+    1.2
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with three or more spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E2.S3P.MCB.D": {
+   "id": "CRCB.E2.S3P.C2P.D.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.09,
+    0.35,
+    0.68,
+    0.93
+   ],
+   "betas": [
+    0.54,
+    0.5,
+    0.71,
+    0.71
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with three or more spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E2.S3P.MCB.S": {
+   "id": "CRCB.E2.S3P.C2P.S.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.07,
+    0.32,
+    0.57,
+    0.79
+   ],
+   "betas": [
+    0.66,
+    0.66,
+    0.88,
+    0.92
+   ],
+   "description": "Bridge system fragility for an Era 2 (1971–1990) bridge with three or more spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E3.S2.C1.D": {
+   "id": "CRCB.E3.S2.C1.D.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.15,
+    0.63,
+    1.91,
+    2.86
+   ],
+   "betas": [
+    0.68,
+    0.68,
+    0.7,
+    0.72
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with two spans, single-column bents, and diaphragm abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E3.S2.C1.S": {
+   "id": "CRCB.E3.S2.C1.S.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.11,
+    0.53,
+    1.25,
+    1.88
+   ],
+   "betas": [
+    0.57,
+    0.56,
+    0.63,
+    0.63
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with two spans, single-column bents, and seat abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E3.S2.TCB.D": {
+   "id": "CRCB.E3.S2.C2P.D.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.11,
+    0.41,
+    1.27,
+    1.84
+   ],
+   "betas": [
+    0.62,
+    0.61,
+    0.66,
+    0.66
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with two spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E3.S2.TCB.S": {
+   "id": "CRCB.E3.S2.C2P.S.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.08,
+    0.38,
+    0.94,
+    1.41
+   ],
+   "betas": [
+    0.51,
+    0.5,
+    0.53,
+    0.54
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with two spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E3.S2.MCB.D": {
+   "id": "CRCB.E3.S2.C2P.D.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.1,
+    0.33,
+    0.86,
+    1.2
+   ],
+   "betas": [
+    0.63,
+    0.6,
+    0.75,
+    0.74
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with two spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E3.S2.MCB.S": {
+   "id": "CRCB.E3.S2.C2P.S.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.07,
+    0.36,
+    0.89,
+    1.35
+   ],
+   "betas": [
+    0.49,
+    0.49,
+    0.58,
+    0.58
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with two spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E3.S3P.C1.D": {
+   "id": "CRCB.E3.S3P.C1.D.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.15,
+    0.58,
+    1.78,
+    2.63
+   ],
+   "betas": [
+    0.55,
+    0.54,
+    0.71,
+    0.69
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with three or more spans, single-column bents, and diaphragm abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E3.S3P.C1.S": {
+   "id": "CRCB.E3.S3P.C1.S.System.BoxGirder.Circ.M17",
+   "medians": [
+    0.1,
+    0.52,
+    1.3,
+    2.05
+   ],
+   "betas": [
+    0.65,
+    0.65,
+    0.77,
+    0.77
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with three or more spans, single-column bents, and seat abutments. Model attributes: box-girder deck, circular columns."
+  },
+  "E3.S3P.TCB.D": {
+   "id": "CRCB.E3.S3P.C2P.D.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.09,
+    0.39,
+    1.12,
+    1.72
+   ],
+   "betas": [
+    0.62,
+    0.6,
+    0.89,
+    0.89
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with three or more spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E3.S3P.TCB.S": {
+   "id": "CRCB.E3.S3P.C2P.S.System.BoxGirder.TCB.Circ.M17",
+   "medians": [
+    0.03,
+    0.28,
+    0.88,
+    1.56
+   ],
+   "betas": [
+    0.72,
+    0.66,
+    1.02,
+    0.98
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with three or more spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, two-column bents, circular columns."
+  },
+  "E3.S3P.MCB.D": {
+   "id": "CRCB.E3.S3P.C2P.D.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.08,
+    0.35,
+    0.92,
+    1.4
+   ],
+   "betas": [
+    0.54,
+    0.5,
+    0.7,
+    0.71
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with three or more spans, multi-column bents, and diaphragm abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  },
+  "E3.S3P.MCB.S": {
+   "id": "CRCB.E3.S3P.C2P.S.System.BoxGirder.MCB.Circ.M17",
+   "medians": [
+    0.07,
+    0.32,
+    0.76,
+    1.18
+   ],
+   "betas": [
+    0.66,
+    0.66,
+    0.85,
+    0.87
+   ],
+   "description": "Bridge system fragility for an Era 3 (post-1991) bridge with three or more spans, multi-column bents, and seat abutments. Model attributes: box-girder deck, bents with three to five columns, circular columns."
+  }
+ }
+}
