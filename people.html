@@ -42,7 +42,7 @@ fetch("data/people.json").then(r=>r.json()).then(d=>{
     const h=document.createElement("h2"); h.textContent=t.title; el.appendChild(h);
     const g=document.createElement("div"); g.className="pgrid";
     members.forEach(p=>{
-      const initials=p.name.split(" ").filter(Boolean).map(w=>w[0]).slice(0,2).join("");
+      const initials=p.initials||p.name.split(" ").filter(Boolean).map(w=>w[0]).slice(0,2).join("");
       const card=document.createElement("div"); card.className="pcard";
       card.innerHTML=`<img class="pphoto" src="images/people/${p.slug}.jpg" alt="" loading="lazy">`
         +`<div class="pname">${p.name}</div>`

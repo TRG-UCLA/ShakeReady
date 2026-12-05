@@ -34,8 +34,10 @@ several (data, code, publications, people, projects).
 
 - **People:** `data/people.json`. `tiers` sets section order and titles; each person has
   `slug`, `name`, `tier`, `title`, `affiliation`, `focus`, optional `link`, optional
-  `badge`. Empty tiers are hidden automatically. A photo at `images/people/<slug>.jpg`
-  replaces the initials badge.
+  `badge`, optional `initials`. Empty tiers are hidden automatically. A photo at
+  `images/people/<slug>.jpg` replaces the initials badge. The badge takes the first letters of
+  the first two words of the name, which suits a two-word surname (Zeynep Tuna Deger, ZT) but not
+  two given names: Omer Faruk Nemutlu would read OF, so his entry sets `initials` to ON.
 - **Institutions:** a participating-institutions banner was built and then removed from the
   home page at the owner's request. `data/institutions.json`, the `.inst-*` styles and
   `images/institutions/` are kept so it can be restored; nothing on the site uses them now.
