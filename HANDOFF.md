@@ -453,6 +453,84 @@ on it with BRAILS++. He is thinking the propositions over. **Do not build or pub
   with a checker for it; inventories of several possible worlds; inventories too large to load, shown as summaries; and
   damage for buildings at all.
 
+## California hospital buildings: examined 2026-12-05; inventory to be built, waiting for HCAI's files
+
+The owner asked (2026-12-05): "I would like to build an inventory of CA Hospitals for seismic risk assessment and assign
+HAZUS fragilities to them. Is that possible?" He was told yes, with one gap, the structural system, and given the routes
+below. **He answered the same day: "get the inventory on the dashboard first with shaking values only", and asked to be
+guided on getting the CSV file.** So the inventory is to be built and published as soon as he attaches HCAI's files; he
+was given the steps. It gets no fragility class and no damage until he chooses a route for the building type. His rule
+on new inventories, under "Decisions already made", applies: it sits beside the others. Nothing is built yet.
+
+- **The source is the state's.** The Department of Health Care Access and Information (HCAI, formerly OSHPD) rates every
+  general acute care hospital building and republishes the list every two weeks. Public files, keyed by facility number
+  and building number (such as `BLD-01281`):
+  - *Hospital Building Data* (`data.chhs.ca.gov/dataset/hospital-building-data`). By its own description: height, number
+    of stories, the building code used for design, the year completed, the SPC rating, and a link to the building's page
+    in HCAI's eServices portal.
+  - *Seismic Ratings and Collapse Probabilities of California Hospitals* (same portal): the SPC and NPC ratings, and the
+    collapse probability HCAI computed with HAZUS.
+  - The same ratings as a PDF, `hcai.ca.gov/document/spc-npc-ratings-list/` (250 pages; the copy read was dated
+    10/16/2026). Its columns: County Code, Facility Nbr, Facility Name, City, Building Nbr, Building Name, Building
+    Status, SPC Rating, 2007 Hazus Score (%), 2010 Hazus Score (%), HCAI NPC Rating, AB 1882 Notice. **No structural
+    system and no coordinates.** Building Status includes rows that are not hospital buildings to analyze (tanks,
+    tunnels, equipment yards, "Not a Building Structure", skilled nursing only, outpatient only, proposed, under
+    construction). Which rows make the inventory is a choice, and the owner's.
+- **Not confirmed: the columns of the two CSV files.** This workspace cannot reach `data.chhs.ca.gov` (its downloads
+  redirect to a store that is refused, and the portal's preview pages do not render for the web tool). So it is not
+  known whether *Hospital Building Data* carries latitude and longitude, or whether any public file carries a structural
+  system. **Ask the owner to attach both CSV files and their data dictionaries, and read the columns before anything
+  else.** HCAI's Facility Detail page (`hcai.ca.gov/facilities/building-safety/facility-detail/`) also links a Google
+  Earth file of the general acute care facilities, and gives site plans by facility; its dashboard could not be read.
+- **What Hazus asks for.** A building's class is its building type with height, and its design level. The following was
+  read from Hazus 6.1 through a web tool's summary of FEMA's copy, **not from the manual on file: check every item
+  against the pages before use.** Section 6 covers essential facilities. Table 6-1 classes hospitals by beds (EFHS under
+  50, EFHM 50 to 150, EFHL over 150). "Special" buildings (importance factor 1.5) have their own capacity curves (Tables
+  6-3 to 6-5), fragility curves (6-6 to 6-8), equivalent-PGA curves (6-15 to 6-17) and degradation factors (6-19). Table
+  6-21 gives the design level by UBC zone and age: in Zone 4, Special High-Code after 1973, Moderate-Code for 1941 to
+  1973, Pre-Code before 1941 (W1 Moderate-Code); in Zone 3, Special Moderate-Code after 1973, then the same. The manual
+  says an essential facility's building type is typically not known and has to be inferred.
+- **So height and design level can come from the public data, and the building type is the gap.** Leads, none followed:
+  - HCAI holds it. Its evaluation regulations (California Administrative Code, Title 24 Part 1, Chapter 6) classify
+    buildings by the building types Hazus uses (Table 1.8: W1, W2, S1 to S5, C1 to C3, PC1, PC2, RM1, RM2, URM, MH).
+    That classification was required of every building reassessed for collapse probability, several hundred of the
+    pre-1973 buildings. It is not in the public ratings list. The contact named on the datasets is the Seismic
+    Compliance Unit, seismiccomplianceunit@hcai.ca.gov.
+  - The ratings say something by definition: SPC 3 buildings are steel moment frames permitted before 25 October 1994,
+    and unreinforced masonry bearing-wall buildings are SPC 1.
+  - Ceferino, Kukunoor, Zhao, Mao, Xu, Wu and Zsarnóczay (2025, Nature Communications,
+    doi:10.1038/s41467-025-64354-6) compiled structural type, year, stories, SPC, NPC and beds for 426 buildings of 76
+    Bay Area hospitals, citing HCAI's Facility Detail and Hospital Building Data, and assigned Hazus-based curves. How
+    they obtained the structural types is in their Supplementary Note 1, which was not read. Their files are on
+    DesignSafe, doi:10.17603/ds2-pc7z-7227 (DesignSafe has refused this workspace before).
+  - 45 of the LA Times concrete buildings are recorded as hospitals and already carry a class. Four of the CSMIP
+    instrumented buildings are hospitals by name.
+  - Failing these, Hazus's own tables of building types by occupancy, as BRAILS++ draws them: assumed, not observed,
+    and to be labeled so wherever shown.
+- **A second way to set the design level,** from that paper, as read through a summary (check the paper): by rating in
+  place of age. SPC 1 as Pre-Code, SPC 2 as Moderate-Code, SPC 3 with the ordinary curves, SPC 4 and SPC 5 with medians
+  raised by 1.25 and 1.5; NPC ratings likewise for nonstructural damage. It and Table 6-21 would be alternatives; which
+  to offer is the owner's choice.
+- **A second fragility set is in the regulations themselves.** Appendix H of Chapter 6 gives HCAI's building parameters
+  for the HAZUS Advanced Engineering Building Module, by building type and by the building's significant structural
+  deficiencies (Baseline, SubBase, USB), with the probability of collapse taken as the probability of collapse given
+  complete damage times the probability of complete damage. HCAI's published collapse probabilities would be a check
+  on an implementation, though the site motions it used (the lesser of the deterministic motion and the motion with a
+  10% chance of exceedance in 50 years) are not published with them. The appendix was not read in full.
+- **What the site would need.** The inventory needs no new dashboard code: a `geojson-points` file, a build script, its
+  entry and filters in the registry, and its provenance. It could go on the dashboard before any class exists, with
+  shaking values for download, as the owner's rule for inventories without fragilities provides. Damage needs a class
+  for each building (`class_field`), each building's UBC zone (3 or 4), and `tools/hazus_buildings.py` with its
+  fragility file extended beyond the twelve concrete classes to the other building types and design levels, including
+  the Special tables, transcribed and compared with page images as before. **Ask for the manual: it is not in the
+  repository.** Keep the reference, the page and the test in step, as for the LA Times buildings.
+- **Where it stands with the owner.** Asked for and not yet received: the two CSV files with their data dictionaries,
+  attached in chat, and HCAI's Google Earth file of the general acute care facilities in case the building file has no
+  coordinates. Told to him and not yet confirmed: unless he says otherwise, the inventory takes the rows HCAI lists as
+  hospital buildings in service and leaves out the rows that are not buildings (tanks, tunnels, equipment yards and the
+  like), with the rule recorded as a decision and shown on the Methods page. Still open: the route for the building
+  type.
+
 ## Reading damage on the dashboard
 
 "Color bridges by" offers three views. **Probability maps** (the default): each bridge by its probability of
