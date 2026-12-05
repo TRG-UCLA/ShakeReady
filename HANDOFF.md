@@ -711,3 +711,25 @@ The owner's rule: anyone using results from this site must be able to tell where
 Browsers block `fetch()` on `file://` pages, so serve the folder:
 
     python3 -m http.server 8000
+
+then open http://localhost:8000
+
+## Publishing, and checking that it went live
+
+The site is whatever is on the `main` branch. GitHub rebuilds it after each push, usually within a
+minute or two, and there is no other step.
+
+- **Pushing.** On 2026-12-05 the push was made with the assistant session's own access to this
+  repository (the repository attached to the session with push access). No personal token was
+  needed, so try that first. Never write a token into a file or a commit.
+- **Checking the deployment.** GitHub records a deployment for each commit. Both of these answered
+  on 2026-12-05: `gh api "repos/TRG-UCLA/ShakeReady/deployments?environment=github-pages&per_page=3"`
+  (the newest entry should carry the pushed commit) and
+  `gh api repos/TRG-UCLA/ShakeReady/commits/<sha>/check-runs` (`build`, `deploy` and
+  `report-build-status` should each read `success`). The Pages build record,
+  `repos/TRG-UCLA/ShakeReady/pages/builds/latest`, which earlier sessions read with the owner's
+  token, was refused through that session's connection.
+- **The live address could not be opened from the workspace** that day: trg-ucla.github.io was not
+  among the hosts it may reach, and the web tools open only addresses a search or the owner has
+  given. So test the changed pages from a local copy before pushing, and tell the owner plainly
+  when the live page itself was not read.
