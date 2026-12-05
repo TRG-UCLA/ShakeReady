@@ -39,6 +39,9 @@ several (data, code, publications, people, projects).
 - **Institutions:** a participating-institutions banner was built and then removed from the
   home page at the owner's request. `data/institutions.json`, the `.inst-*` styles and
   `images/institutions/` are kept so it can be restored; nothing on the site uses them now.
+  The stored list stops at the nine institutions on the roster when the banner was removed. The
+  universities of people added since (Alanya Alaaddin Keykubat, Bingöl) are not in it; add them
+  if the banner is restored.
 - **Bridges:** `data/bridges.json` is generated, not hand-edited. Rebuild it with
   `python3 tools/build_bridges.py <FHWA state file>`; the README describes the format.
 
@@ -82,6 +85,16 @@ several (data, code, publications, people, projects).
 - Okan Ilhan, Rafet Sisman and Jorge De La Crempien are Associate Professors (per the owner;
   some public pages still show an older rank for Jorge).
 - Wenyang Zhang (Research Associate, TACC) stays in the top tier.
+- Ercan Kaya and Omer Faruk Nemutlu were added on 2026-12-05 at the owner's request. He gave the
+  names only. Their rank (Associate Professor), department, university and research lines were
+  looked up, not given by him, and **he has not yet confirmed them**; correct the cards at his word.
+  Ercan Kaya is Ercan Şerif Kaya of Alanya Alaaddin Keykubat University, the name he publishes
+  under; the card uses the name as the owner wrote it, and the owner's own files settled which
+  person was meant. Omer Faruk Nemutlu is at Bingöl University. The source for each is his DergiPark
+  profile (title, university, research fields, publications), read on 2026-12-02 (Nemutlu) and
+  2026-12-04 (Kaya). That profile is also the card's "Profile" link: the two universities' own staff
+  pages could not be opened from the workspace, so they were not linked unchecked. Both sit after
+  the other professors and before Wenyang Zhang, in the order the owner named them.
 - Photos are wanted for everyone on the People page.
 - Visual identity: navy `#0F1A2B`, orange `#F9A03F`, Archivo typeface.
 - Logo: the ShakeReady wordmark with a Ricker pulse, the wavelet (1 - 2a^2) exp(-a^2), as its mark.

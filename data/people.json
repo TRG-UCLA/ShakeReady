@@ -102,6 +102,24 @@
    "link": null
   },
   {
+   "slug": "ercan-kaya",
+   "name": "Ercan Kaya",
+   "tier": "faculty",
+   "title": "Associate Professor, Civil Engineering",
+   "affiliation": "Alanya Alaaddin Keykubat University, Türkiye",
+   "focus": "Buried steel pipelines under permanent ground deformation and fault rupture; nonlinear finite-element analysis; steel structures.",
+   "link": "https://dergipark.org.tr/en/pub/@ercanserifkaya"
+  },
+  {
+   "slug": "omer-faruk-nemutlu",
+   "name": "Omer Faruk Nemutlu",
+   "tier": "faculty",
+   "title": "Associate Professor, Civil Engineering",
+   "affiliation": "Bingöl University, Türkiye",
+   "focus": "Seismic vulnerability and damage of reinforced-concrete buildings; ground-motion intensity measures and observed damage in recent Turkish earthquakes.",
+   "link": "https://dergipark.org.tr/en/pub/@nemoloji"
+  },
+  {
    "slug": "wenyang-zhang",
    "name": "Wenyang Zhang",
    "tier": "faculty",
