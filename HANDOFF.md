@@ -497,6 +497,21 @@ type** (see "The gap" below). His rule on new inventories applies: it sits besid
   HCAI rates as separate buildings (1,965 of the 3,198 have one story), and it leaves out 82 buildings that HCAI marks as
   holding no general acute care, some with HAZUS scores, as well as 299 under construction. Change the rule at his word,
   in the script first.
+- **Found 2026-12-05, when the owner asked "is this the full list of hospitals in CA?": HCAI's status lags, and the
+  inventory misses open hospitals.** Seventeen of the 422 facilities in HCAI's file have no building in service and so
+  are not in the inventory: eight proposed, eight under construction, and Fairmont Hospital in San Leandro, which has no
+  acute care building. **At least three of the eight "under construction" are open and treating patients**, by their
+  owners' announcements: UCI Health - Irvine (opened 10 December 2025), City of Hope Orange County Cancer Specialty
+  Hospital (1 December 2025) and UCI Health - Irvine Rehabilitation Hospital (summer 2026). So "OSHPD 1-Under
+  Construction" does not mean unoccupied, and some of the 299 rows so marked, most of them at hospitals that are in the
+  inventory, are probably occupied buildings. The other five (Kaiser San Jose and Sacramento, Loma Linda Rehabilitation,
+  El Camino Rehabilitation, Docs Surgical) were not looked up. He was told, and asked whether to take in the "Under
+  Construction" rows, shown as such and with a filter on status, or to keep the rule and state the limit. **Not
+  answered yet, and the Methods page does not say this yet: whichever he chooses, put it into HSP-01 and the limits.**
+  He was also told what HCAI's file never covers, none of which is in it: acute psychiatric hospitals (a category of
+  their own at HCAI; 54 placemarks in the Google Earth file), federal hospitals (Veterans Affairs, military), state
+  hospitals and prison medical facilities. A cross-check against CDPH's list of licensed facilities was offered and
+  not done.
 - **On the dashboard:** filters (hospital, building, city or address; county; SPC; whether the rating is confirmed; NPC;
   the two HAZUS scores; stories; height; year completed; code year; instrumented; HCAI's notice), a popup described in
   the registry, and in the Damage part a block that says no fragilities are defined and offers the shaking values.
