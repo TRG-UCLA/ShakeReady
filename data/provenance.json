@@ -1,11 +1,11 @@
 {
  "about": "Provenance of the data published by ShakeReady: sources, processing, recorded decisions, checks and file checksums.",
  "release": "2026-11-17",
- "generated_utc": "2026-11-29T20:39:16Z",
+ "generated_utc": "2026-12-05T19:42:40Z",
  "repository": "https://github.com/TRG-UCLA/ShakeReady",
- "code_version": "257c48c992ff4e8a11a1948848706fdd090b03c5",
+ "code_version": "2a510708416c38d6da2a28fff3fe8f8515f8a3cb",
  "code_version_note": "The repository commit in place when this file was generated. The commit that publishes this file is the next one.",
- "prepared_by": "ShakeReady's code, namely the bridge inventory builder, the HAZUS bridge fragilities and the damage calculation, was made by E. Taciroglu, as was SR-HazardMaker. The processing, transcription and checks described here were carried out in November 2026 with an AI assistant (Claude, made by Anthropic) working at his direction. Values taken from published documents were transcribed and then compared against those documents by script.",
+ "prepared_by": "ShakeReady's code, namely the bridge inventory builder, the HAZUS bridge fragilities and the damage calculation, was made by E. Taciroglu, as was SR-HazardMaker. The processing, transcription and checks described here were carried out in November and December 2026 with an AI assistant (Claude, made by Anthropic) working at his direction. Values taken from published documents were transcribed and then compared against those documents by script.",
  "sources": {
   "nbi-2025-ca": {
    "title": "National Bridge Inventory, 2025, California, comma-delimited file (CA25.txt)",
@@ -80,6 +80,24 @@
    "sha256": "4fc2f17553d19444fbf90b8e640f78ed5eae4782992cad86bc57614d4d133e8d",
    "bytes": 18238,
    "note": "Taken from the Python package simcenter-dlml 3.2 (seismic/transportation_network/portfolio/California RC Bridges 2025). The checksum is that of fragility.csv; fragility.json, kept beside it, records for each curve the row of the database it comes from and every correction made in packaging. The database itself, on DesignSafe, could not be reached when the set was added. The paper describing it is Earthquake Spectra 41(4), 3234-3253, doi:10.1177/87552930251343634."
+  },
+  "hcai-hospital-building-data": {
+   "title": "Hospital Building Data (CSV), file hospital-building-data-.csv",
+   "publisher": "Department of Health Care Access and Information (HCAI), State of California, on the California Health and Human Services Open Data Portal",
+   "url": "https://data.chhs.ca.gov/dataset/hospital-building-data",
+   "retrieved_utc": "2026-12-05",
+   "sha256": "6c8393343e9070020936abc8fcc708f6cd73b0066ee439b6ce221b04f1c56ad2",
+   "bytes": 1683689,
+   "note": "4,716 rows, one for each seismically separate structure of a general acute care hospital. Downloaded by the project lead as the portal's archive of the dataset (hospital-building-data-809d_dlo.zip, 130,272 bytes, SHA-256 433d57b119018de8a52c621762d26906f3a72be780873edf86abda38bea1e762), which holds this table, its data dictionary (data-dictionary-hospital-building-data.csv, SHA-256 e0905894a007f31a3cad138711da9b7d0335919652dc509db424be353f3a84fb) and a description of the package; the files in the archive are dated 2026-11-30. The table carries no date of its own. It agrees, building by building, with HCAI's Google Earth file dated 11/25/2026 (see the next source), and that is the date given for this inventory. HCAI republishes the dataset every two weeks, so this state of it cannot be downloaded again: the files as received are kept by the project lead, and are not republished here. HCAI's own record of the dataset gives its license as 'See Terms of Use' and says: 'Use of this data is subject to the CHHS Terms of Use and any copyright and proprietary notices incorporated in or accompanying the individual files.' The citation it asks for is 'Department of Health Care Access and Information, Hospital Building Data'."
+  },
+  "hcai-google-earth": {
+   "title": "Google Earth file of General Acute Care Facilities (CAHospitalsMobile.kmz, holding CAHospitalsMobile11_25_2026.kml)",
+   "publisher": "Department of Health Care Access and Information (HCAI), State of California",
+   "url": "https://hcai.ca.gov/facilities/building-safety/facility-detail/",
+   "retrieved_utc": "2026-12-05",
+   "sha256": "85e1d41dd75033cb3ae1080c1e076f59ea0759294fc66f0f2b8818bb4c2912ad",
+   "bytes": 1034981,
+   "note": "Linked from HCAI's Facility Detail page and downloaded by the project lead. One placemark for each hospital, with its address, a link to its site plan, and a table of its buildings headed 'as of 11/25/2026': 422 hospitals with general acute care buildings, 4,714 buildings. The file inside the archive, CAHospitalsMobile11_25_2026.kml, is 4,549,045 bytes, SHA-256 69049f283a6a2069be83000a2738c976dedaf95179e77b6fd3fd0e53f3fe9629. It declares UTF-8 and is in fact Windows-1252 text (decision HSP-04). It has no data dictionary. Kept by the project lead; not republished here."
   }
  },
  "datasets": [
@@ -162,6 +180,38 @@
      "sha256": "f8576bcde163daece23c2e62da5a5d6b340d2094ac41b56acaf68793bb3ca94c",
      "bytes": 1204499,
      "records": 1451
+    }
+   ]
+  },
+  {
+   "id": "hcai-hospital-buildings",
+   "title": "California hospital buildings by HCAI",
+   "sources": [
+    "hcai-hospital-building-data",
+    "hcai-google-earth"
+   ],
+   "script": "tools/build_hospital_buildings.py",
+   "processing": [
+    "Read HCAI's Hospital Building Data: 4,716 rows. Stop if its columns are not the eighteen the script was written for.",
+    "Keep the 3,199 rows whose status is 'OSHPD 1-In Service', and leave out the other 1,517. The published file's own record counts them by status (decision HSP-01).",
+    "Leave out one row that repeats another with a placeholder in place of its city (decision HSP-02). 3,198 buildings remain, of 405 hospitals, and no building number appears twice.",
+    "Place each building at the latitude and longitude its row gives, which are its hospital's (decision HSP-03).",
+    "Read HCAI's Google Earth file: each hospital's placemark, address, site-plan link and table of buildings. For every building kept, check that the two files agree on the hospital, the status, the SPC rating, the stories, the height, the code year, the year completed and the hospital's position, and stop if they do not. Then take from the Google Earth file what the Hospital Building Data lacks: the NPC rating, the two HAZUS scores, the date for removing general acute care services, whether the building is instrumented, the hospital's address and its site plan (decision HSP-05).",
+    "Add the SPC category and whether HCAI has confirmed the rating, both read from the rating as recorded (decision HSP-06). Split 'County Code' into the county's number and its name. Change no recorded value.",
+    "Write the buildings in the order of HCAI's file, as GeoJSON for the dashboard and as a table (CSV) with the same attributes. Then read the source a second time, by column position, and compare every building written with its row."
+   ],
+   "published_files": [
+    {
+     "path": "data/hcai_hospital_buildings.geojson",
+     "sha256": "8cac8cc136cca72abd499624cfdadff99c1eb368644c3989631bfb3ee735f990",
+     "bytes": 3320010,
+     "records": 3198
+    },
+    {
+     "path": "data/hcai_hospital_buildings.csv",
+     "sha256": "148466d2c27e6d3f501ed5c6fa3faaa1908b84d5198447c31e7b49fbb5febadd",
+     "bytes": 1476992,
+     "records": 3198
     }
    ]
   },
@@ -559,6 +609,42 @@
    "topic": "Values read from the recorded text of the instrumented buildings",
    "choice": "Values are read from text and stored beside it so that they can be filtered on: station_number (the digits after 'staID=CE' in the address of the station page); stories (the leading whole number of 'Num of Stories'); design_year (the first year in 'Design Date'); and, from 'Instrumentation', the year at its start, the first count of accelerometers (those in the building), the number of levels, and whether a free-field site is mentioned.",
    "basis": "The text is kept unchanged beside each value, and is what a building's popup shows. One story count is not a plain number: '5 plus dome', read as 5. Five design dates hold more than a year: '1965 & 1992 (retrofit)' and '1965(original), 2000(retrofit)' are read as 1965, '1948 & 1955' as 1948, '1975 & 1978' as 1975, and '1976 (strengthened)', the State Capitol, as 1976. Two buildings have no design date, two no instrumentation year, and one no instrumentation note at all. Sensors at free-field, ground, downhole or adjacent sites are not counted as in the building. One story count disagrees with its station's name ('Belmont - 2-story Office Bldg' is recorded with 3 stories); it is used as recorded."
+  },
+  {
+   "id": "HSP-01",
+   "topic": "Which rows of HCAI's list are hospital buildings",
+   "choice": "The inventory holds the rows of HCAI's Hospital Building Data whose status is 'OSHPD 1-In Service': 3,199 of its 4,716. Rows with any other status are left out.",
+   "basis": "The project lead asked on 2026-12-05 for an inventory of California's hospitals for seismic risk assessment, and was told this rule before it was applied; it is his to widen or narrow. HCAI's data dictionary says of the status: 'If currently in service, status is \"In Service\". If under construction, status is \"Under Construction\". Other statuses are used to identify buildings that may be located in general acute care facility but do not provide general acute care services.' Left out, in HCAI's words: OSHPD 1-Proposed, 513 rows; OSHPD 1-Under Construction, 299; OSHPD 1-Not an Independent Building, 168; OSHPD 1-Equipment Yard, 157; OSHPD 1-Tanks, 95; OSHPD 1R-No Gen Acute Care - OSHPD Bldg, 79; OSHPD 1-Tunnels, 61; OSHPD 1-Not a Building Structure, 49; OSHPD 2-Skilled Nursing Only, 29; and 67 rows under nineteen further statuses (acute psychiatric and skilled nursing buildings, clinics and outpatient buildings under local jurisdiction, and others proposed or under construction). The record inside the published file counts every one. 'In service' is HCAI's status and not a judgment of size or use: the rows kept include canopies, central plants, corridors and other small structures that HCAI rates as seismically separate buildings, and 1,965 of the buildings kept have one story. One row in service has no SPC rating (Loma Linda University Medical Center, Edison Yard (Underground Vault), BLD-05375) and is kept."
+  },
+  {
+   "id": "HSP-02",
+   "topic": "A row repeated with a placeholder for its city",
+   "choice": "A row whose city reads 'Facility City' is left out where another row repeats it in every other column and names the city. One row in service is left out in this way: BLD-00942, North Tower, Kaiser Foundation Hospital-West LA, whose other row gives Los Angeles. 3,198 buildings remain.",
+   "basis": "'Facility City' is a placeholder, not a place. HCAI's file has two such rows, BLD-00942 and BLD-07001 (a proposed canopy at the same hospital, not in the inventory under HSP-01), and each is identical to another row in the other seventeen columns. Keeping both rows of a pair would count one building twice. The script stops if a row with the placeholder has no such twin, and if any building number appears twice among the rows kept."
+  },
+  {
+   "id": "HSP-03",
+   "topic": "Where a hospital building is",
+   "choice": "Every building is placed at the latitude and longitude of its row, which are its hospital's. The 3,198 buildings stand on 404 points.",
+   "basis": "HCAI's data dictionary describes the two columns as the 'Latitude of facility where building is located' and the longitude likewise, and HCAI publishes no position for a building. The placemark of each hospital in HCAI's Google Earth file has the same coordinates, to the last digit, for all 405 hospitals. So the buildings of a hospital share a point: 30 at the most, and 34 points hold a single building. The shaking read for a building is the shaking at its hospital's point, and a campus that spreads over several blocks is treated as one place. Two hospitals in Long Beach, with 17 buildings between them, share one point. On the dashboard the markers of one point lie on top of one another, and the popup steps through the buildings there. Each building carries a link to its hospital's site plan at HCAI, which shows where it stands. A position for each building would need another source, such as building footprints matched to those plans."
+  },
+  {
+   "id": "HSP-04",
+   "topic": "The character set of HCAI's files",
+   "choice": "Both of HCAI's files are read as Windows-1252 text.",
+   "basis": "Neither is valid UTF-8, though the Google Earth file declares it. Each holds a few single bytes, 0x96 and 0x92, which in Windows-1252 are a dash and an apostrophe, in names such as 'O.R. – Admin. Addition' and 'Women’s Center and Emergency Room': eight such characters in the building file and ten in the Google Earth file. Read as Windows-1252, the names come out as HCAI wrote them. The script tries UTF-8 first, so that a later file that is valid UTF-8 is read as such, and it stops on any byte that Windows-1252 does not define."
+  },
+  {
+   "id": "HSP-05",
+   "topic": "Two of HCAI's files joined",
+   "choice": "The NPC rating, the 2007 and 2010 HAZUS scores, the date for removing general acute care services, whether a building is instrumented, the hospital's address and the link to its site plan are taken from HCAI's Google Earth file and joined to the Hospital Building Data on the building number. Where both files hold a value, the Hospital Building Data's is used.",
+   "basis": "The Hospital Building Data has none of these. The Google Earth file's tables are HCAI's own and are dated 11/25/2026 in the file. Before the join, every one of the 3,198 buildings is compared between the two files: the hospital, the status, the SPC rating, the hospital's position, and the stories, height, code year and year completed, for which the Google Earth file writes 'Unknown' where the other is blank. All agree, so the two files describe the same day; the script stops if they ever do not. All 4,716 rows of the building file are in the Google Earth file, with the same status. Building names are taken from the Hospital Building Data, because the Google Earth file drops '/' and '&' from them: 316 names differ between the two in that way and in no other. HCAI's two files do not define the HAZUS scores. HCAI's open-data portal describes its ratings dataset, 'Seismic Ratings and Collapse Probabilities of California Hospitals', as 'including a building’s probability of collapse in a significant earthquake as assessed by Multi-Hazard Loss Estimation Technology (HAZUS)', and HCAI's list of ratings heads the two columns '2007 Hazus Score (%)' and '2010 Hazus Score (%)'. On that reading the scores are probabilities of collapse in percent. What sets the 2007 score apart from the 2010 score is not stated in the files used here. 547 of the buildings have one or both; the highest are 31.75 (2007) and 35.28 (2010). That ratings dataset itself was not used: the Google Earth file carries the same ratings and scores for the same day."
+  },
+  {
+   "id": "HSP-06",
+   "topic": "Values read from the SPC rating",
+   "choice": "Two values are read from 'SPC Rating *' and stored beside it: 'spc', the category without the mark s (1, 2, 3, 4, 4D or 5), and 'spc_confirmed', which is 'No' where the rating carries the mark and 'Yes' where it does not. Both are blank where the rating is N/A. The rating itself is kept as recorded.",
+   "basis": "So that buildings can be filtered by category whether or not the rating is confirmed, and by confirmation. HCAI's data dictionary says the rating 'can be 1 to 5', that an s 'is added where the rating is not confirmed by HCAI', and that 'N/A = Not Applicable and NYA = Not Yet Available'. 212 of the 3,198 ratings carry the mark, and one building has N/A. The category 4D is in HCAI's file though not in its dictionary, and is kept as written (36 buildings). The NPC rating is not split in this way: it comes from the Google Earth file, which has no dictionary, so it is published as HCAI writes it, marks included (2s, 4s and 5s, on 94 buildings)."
   }
  ],
  "damage_decisions": [
@@ -897,6 +983,18 @@
   {
    "check": "Fragility parameters of the building classes",
    "result": "The twelve rows were read from the manual's text by script, and compared row by row with the authors' own extract of Tables 5-21 and 5-22, which is a set of page images and so was compared by eye: all 168 values agree. The authors' copy of the manual is identical, byte for byte, to the one already on file. As the manual states, each median spectral displacement equals its drift threshold times the modal height: all 48 do, to within the rounding of the tables (1.6%), and the script refuses to run if that fails."
+  },
+  {
+   "check": "Hospital buildings against HCAI's file",
+   "result": "Each of the 3,198 buildings written was compared with its row of the Hospital Building Data, read a second time by column position: name, hospital, city, county, status, SPC rating, stories, height, building code and its year, year completed, notice, link and position agree for every one. The count equals the 3,199 rows in service less the one repeated row, no building number appears twice, and every position lies inside California's bounds. The SPC category and the confirmation mark put back together give the rating as recorded, for every building. Running the script twice gives the same files."
+  },
+  {
+   "check": "HCAI's two files against each other",
+   "result": "For all 3,198 buildings the Hospital Building Data and the Google Earth file agree on the hospital, the status, the SPC rating, stories, height, code year, year completed and the hospital's position. All 4,716 rows of the first are in the second with the same status, and the 405 hospitals have the same coordinates in both. The script refuses to write the inventory if any of this fails."
+  },
+  {
+   "check": "The hospital buildings on the dashboard",
+   "result": "For 107 settings of the hospital filters, covering each filter and every county, the dashboard returns the number of buildings an independent count from the data file gives, and the map holds that number. Where the buildings of a hospital share a point, the popup steps through every building shown there, in the order of the file, and through no others; a building alone at its point has a plain popup. The same holds for the LA Times buildings that share a point (511 of them, at 188 points), which could not be reached before. The shaking table the dashboard offers equals the one tools/shaking_reference.py computes for all 3,198 hospital buildings, on two made-up hazard layers, and the buildings of one point have the same values. The checks are in tools/tests/test_dashboard.py."
   }
  ],
  "limits": [
@@ -909,6 +1007,9 @@
   "Six of the CSMIP instrumented buildings are marked as from the original site's non-ductile layer. The other 55 were never classified; the mark is not a statement that they are ductile.",
   "The second set of bridge curves (Chen et al. 2025) covers continuous concrete box girders of two or more spans only, 5,942 of the 25,974 bridges. Its results rest on a bent type and an abutment type that the user assumes for all of them, because the inventory records neither; they show what the shaking would do under that assumption and are not findings about individual bridges. One of several alternative curves per group is used (decision CB-05). By their authors' account the curves are for reinforced concrete bridges on columns, and do not cover skewed or curved decks, pier walls, column-pile shafts or the multi-frame bridges of interchanges, which the inventory cannot tell apart; and the underlying models capture flexural damage of columns but not the shear and lap-splice failures that may be common in the oldest bridges, so the estimates for bridges built before 1971 may be low.",
   "Damage to the concrete buildings is estimated for classes of buildings, with the hazard values as the layer gives them and no adjustment for the ground at each site. The capacity-spectrum method rests on choices the manual leaves open (decisions HB-01 to HB-09); its results differ from those of the NHERI SimCenter's code, which treats hysteretic damping differently (HB-04). The manual gives the equivalent-PGA curves as guidance only.",
-  "The Los Angeles concrete buildings carry their HAZUS fragility class and its parameters, but the dashboard does not yet estimate damage to buildings. The parameters are read against a building's drift or spectral displacement, which a hazard layer does not give directly; how that is to be estimated is not yet decided."
+  "The Los Angeles concrete buildings carry their HAZUS fragility class and its parameters, but the dashboard does not yet estimate damage to buildings. The parameters are read against a building's drift or spectral displacement, which a hazard layer does not give directly; how that is to be estimated is not yet decided.",
+  "The hospital buildings are as HCAI listed them on 25 November 2026. HCAI republishes its list every two weeks: ratings, statuses and buildings change, and this copy does not follow them.",
+  "HCAI publishes one position for a hospital and none for a building. Every hospital building is placed at its hospital's point, and the shaking read for it is the shaking at that point (decision HSP-03).",
+  "HCAI's files give no structural system for a hospital building. The buildings therefore have no fragility class, and the dashboard gives the shaking at each of them and no damage estimate. The buildings 'in service' include small structures such as canopies and corridors (decision HSP-01)."
  ]
 }

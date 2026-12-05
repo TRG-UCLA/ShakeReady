@@ -3,7 +3,7 @@
 Part of ShakeReady. Made by E. Taciroglu.
 
 `test_dashboard.py` opens the regional dashboard in a real browser and uses it as a person would: it opens each
-inventory, sets filters, presses "Apply filters", and reads what the page says. It checks six things.
+inventory, sets filters, presses "Apply filters", and reads what the page says. It checks seven things.
 
 1. **Filters.** For every filter of every inventory, the number the page reports equals an independent count made
    from the data file, and the map holds that same number of structures.
@@ -17,7 +17,11 @@ inventory, sets filters, presses "Apply filters", and reads what the page says. 
 5. **The bridges' second set.** With the curves of Chen et al. (2025) chosen and a bent type and abutment type
    assumed, the damage table equals the one `tools/ca_rc_bridges.py` computes, for every bridge.
 6. **What a person sees.** Inventories start closed and open and close; a change not yet applied is announced and
-   changes nothing; popups, the legend, the counts and the report link say what they should.
+   changes nothing; popups, the legend, the counts and the report link say what they should; an inventory's note
+   stands above its filters and in the header of its shaking table.
+7. **Structures at one point.** Where several structures share a position, as the buildings of a hospital do and
+   some of the LA Times buildings, the popup of any of them steps through all that are shown there, in the order of
+   the file, and through no others; a structure alone at its point has a plain popup.
 
 Run it after any change to `dashboard.html`, `data/registry.json` or a data file:
 

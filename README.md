@@ -22,6 +22,7 @@ Interactive map of California bridges and seismically instrumented buildings —
 - `tools/ca_rc_bridges.py` — the second fragility set of the bridges: selects curves for concrete box girders from the database of Chen et al. (2025), records the choices made, writes `data/fragility/ca_rc_bridges_2025.json`, and computes the reference damage table (made by E. Taciroglu)
 - `tools/shaking_reference.py` — independent reference for the shaking values the dashboard offers for every inventory (made by E. Taciroglu)
 - `tools/build_csmip_buildings.py` — builds the CSMIP Instrumented Buildings inventory from the two layers as first archived (made by E. Taciroglu)
+- `tools/build_hospital_buildings.py` — builds the inventory of California hospital buildings from two files published by HCAI, which are not kept here (made by E. Taciroglu); see "Data notes"
 - `tools/tests/` — checks of the dashboard made in a browser: every filter against independent counts, the damage table against the reference; see its README
 - `tools/build_provenance.py` and `tools/provenance_sources.json` — write the provenance record; rerun after rebuilding any data file
 - `tools/build_hero.py` — draws the home-page hero artwork into `index.html` (needs numpy, scipy, contourpy)
@@ -30,6 +31,7 @@ Interactive map of California bridges and seismically instrumented buildings —
 - `data/csmip_instrumented_buildings.geojson` — 61 CSMIP instrumented buildings, the inventory the dashboard shows; generated, not hand-edited
 - `data/instrumented_buildings.geojson` (55) and `data/instrumented_nonductile_buildings.geojson` (6) — the two layers as first archived, kept unchanged; the file above is built from them
 - `data/latimes_concrete_buildings.geojson` — 1,451 buildings from the LA Times concrete-building survey
+- `data/hcai_hospital_buildings.geojson` and `.csv` — 3,198 buildings in service at California's general acute care hospitals, from HCAI, as of 25 November 2026; generated, not hand-edited
 - `CNAME` — binds GitHub Pages to shakeready.org
 
 ## Data notes
@@ -49,6 +51,18 @@ Interactive map of California bridges and seismically instrumented buildings —
 
   2025 is the last year FHWA published in this format; later data uses the newer SNBI
   specification and will need a revised script.
+- To rebuild or update the hospital buildings, download two files from California's Department of Health Care Access
+  and Information (HCAI) on the same day: the CSV of "Hospital Building Data"
+  (https://data.chhs.ca.gov/dataset/hospital-building-data) and the Google Earth file for General Acute Care Facilities
+  linked from https://hcai.ca.gov/facilities/building-safety/facility-detail/. Then run, from the repository root:
+
+      python3 tools/build_hospital_buildings.py hospital-building-data-.csv CAHospitalsMobile.kmz
+
+  HCAI replaces both files every two weeks. The script stops if the two do not describe the same day, or if either has
+  a layout it was not written for. Neither file is kept in this repository; `tools/provenance_sources.json` holds their
+  checksums and must be updated with the new ones, and `python3 tools/build_provenance.py` run afterwards.
+- Every hospital building is placed at its hospital's coordinates, the only position HCAI publishes, so the buildings
+  of one hospital share a point.
 
 ## Inventories and their filters
 
@@ -72,6 +86,13 @@ the number of records with no value, and the note is dropped when there are none
 
 One filter is special to the bridges: `"describe": "fragility-class"` with a `prefix` takes each choice's description
 from the fragility set.
+
+An inventory may carry a `note`: what a person should know before using it, in a sentence or two. It is shown above the
+inventory's filters and written into the header of its shaking-value tables.
+
+Where several structures of a `geojson-points` inventory have the same position, their markers lie on top of one another.
+The popup of any of them then steps through all that are shown at that point ("1 of 21 buildings at this point", with
+Previous, Next and a list), in the order of the inventory's file. Nothing needs describing for this.
 
 A `geojson-points` inventory may also describe its popup: `popup.title` (the attribute shown as the title),
 `popup.rows` (a label and an attribute each, in order; a third entry is the wording of a link) and `popup.image`.

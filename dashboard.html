@@ -60,6 +60,7 @@ h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 12px}
 .inv-shown strong{color:var(--paper);font-variant-numeric:tabular-nums}
 .inv-active{display:block;margin-top:4px;font-size:12.5px}
 .inv-pending{margin:10px 0 0;font-size:12.5px;color:var(--amber)}
+.inv-note{margin:8px 0 12px;font-size:12.5px;color:var(--muted);line-height:1.45}
 
 /* layer toggles */
 .layer{display:flex;align-items:center;gap:10px;padding:9px 10px;margin:0 -10px;border-radius:var(--radius);cursor:pointer;user-select:none}
@@ -108,6 +109,11 @@ footer a{color:var(--muted)}
 .pop-kv b{font-weight:600}
 .pop-img{max-width:230px;border-radius:6px;margin-top:8px;display:block}
 .pop-link{display:inline-block;margin-top:6px}
+.pop-pager{margin:0 0 9px;padding-bottom:8px;border-bottom:1px solid #D8E0E7;font-size:12.5px}
+.pop-pager .pop-count{display:block;margin-bottom:6px}
+.pop-pager button{font:inherit;font-size:12px;padding:2px 10px;margin-right:4px;border:1px solid #B8C4CF;border-radius:4px;background:#F2F5F8;color:#13202E;cursor:pointer}
+.pop-pager button:hover{background:#E2E9EF}
+.pop-pager select{font:inherit;font-size:12px;display:block;width:100%;max-width:100%;margin-top:7px}
 .haz-note{font-size:12.5px;color:var(--muted);margin:8px 0 10px;line-height:1.45}
 .haz-note a{color:var(--amber)}
 .legend{margin:2px 0 14px;font-size:12px;color:var(--muted)}
@@ -192,7 +198,7 @@ footer a{color:var(--muted)}
 <div id="app">
   <nav id="panel" aria-label="Dashboard controls">
     <header>
-      <p class="tagline" style="margin-top:0">California's bridges and instrumented buildings on one map, with the shaking they may face and the damage it could do. <a href="feedback.html" style="color:var(--amber)">Report a problem or suggest an improvement</a>.</p>
+      <p class="tagline" style="margin-top:0">California's bridges, hospital buildings and other building inventories on one map, with the shaking they may face and the damage it could do. <a href="feedback.html" style="color:var(--amber)">Report a problem or suggest an improvement</a>.</p>
       <svg class="trace" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 19.2 L112.3 19.2 L113.6 19.2 L114.9 19.3 L116.2 19.4 L117.5 19.5 L118.8 19.7 L120.1 19.9 L121.4 20.2 L122.7 20.6 L124 21.1 L125.3 21.7 L126.6 22.4 L127.9 23.1 L129.2 23.9 L130.5 24.7 L131.8 25.3 L133.1 25.7 L134.4 25.8 L135.7 25.5 L137 24.7 L138.3 23.3 L139.6 21.4 L140.9 19 L142.2 16.2 L143.5 13.3 L144.8 10.5 L146.1 7.9 L147.4 5.9 L148.7 4.6 L150 4.2 L151.3 4.6 L152.6 5.9 L153.9 7.9 L155.2 10.5 L156.5 13.3 L157.8 16.2 L159.1 19 L160.4 21.4 L161.7 23.3 L163 24.7 L164.3 25.5 L165.6 25.8 L166.9 25.7 L168.2 25.3 L169.5 24.7 L170.8 23.9 L172.1 23.1 L173.4 22.4 L174.7 21.7 L176 21.1 L177.3 20.6 L178.6 20.2 L179.9 19.9 L181.2 19.7 L182.5 19.5 L183.8 19.4 L185.1 19.3 L186.4 19.2 L187.7 19.2 L300 19.2"/>
       </svg>
@@ -274,7 +280,7 @@ footer a{color:var(--muted)}
 
 
     <footer>
-      Bridge records from the FHWA National Bridge Inventory (California, 2025). Building layers compiled from CESMD strong-motion stations and the LA Times concrete-building survey. A ShakeReady collaboration across universities and research centers.
+      Bridge records from the FHWA National Bridge Inventory (California, 2025). Building layers compiled from CESMD strong-motion stations and the LA Times concrete-building survey. Hospital buildings from HCAI's Hospital Building Data, as it stood on 25 November 2026. A ShakeReady collaboration across universities and research centers.
     </footer>
   </nav>
 
@@ -706,9 +712,9 @@ const controlsState = s => JSON.stringify([...s.body.querySelectorAll("input, se
 function fillInventory(s, data, records){
   s.data = data; s.records = s.shown = records; s.filters = []; s.active = []; s.ready = true;
   s.position = new Map(records.map((r, i) => [r, i + 1]));       // an item's place in the inventory file, counting from 1
-  s.body.innerHTML = "";
+  s.body.innerHTML = s.inv.note ? `<p class="inv-note">${esc(s.inv.note)}</p>` : "";      // what a person should know before using it, from the registry
   (s.inv.filters || []).forEach((d, i) => drawFilter(s, d, `f-${s.inv.id}-${d.id || i}`, s.body));
-  if (!s.filters.length){ s.body.innerHTML = `<p class="haz-note">This inventory has no filters.</p>`; s.pending = s.status = null; updateCounts(s); return; }
+  if (!s.filters.length){ s.body.insertAdjacentHTML("beforeend", `<p class="haz-note">This inventory has no filters.</p>`); s.pending = s.status = null; updateCounts(s); return; }
   s.body.insertAdjacentHTML("beforeend", `<div class="actions"><button type="submit" class="btn-apply">Apply filters</button><button type="button" class="btn-reset">Reset</button></div>`
     + `<p class="inv-pending" hidden>The filters have changed. Press “Apply filters” to update the map.</p><p class="inv-shown" aria-live="polite"></p>`);
   s.pending = s.body.querySelector(".inv-pending"); s.status = s.body.querySelector(".inv-shown");
@@ -1093,6 +1099,7 @@ function shakingHead(s, t, prov){
     "",
     s.rows ? `Inventory: ${B.source}, ${B.state}, ${B.source_year}` + (B.provenance ? `. Source file ${B.provenance.source_file}, SHA-256 ${B.provenance.source_sha256}` : "")
            : `Inventory: ${s.inv.title}. File ${site}${s.inv.file}. Its source and processing are at ${site}methods.html`,
+    s.inv.note ? `Note on this inventory: ${s.inv.note}` : null,
     `Method: ground motion read at each ${unit} by bilinear interpolation of the hazard grid. No fragilities are applied, and no adjustment is made for the ground at the site: the values are for the site condition stated above`,
     `Recorded choices in effect: ${choices.join(", ")}. Each is explained at ${site}methods.html`,
     "Code: ShakeReady's dashboard, made by E. Taciroglu (https://github.com/TRG-UCLA/ShakeReady)",
@@ -1260,6 +1267,7 @@ function computeBuilding(s){
 }
 function redrawPoints(s){
   if (!s.layer || !s.ready) return;
+  s.together = null;                                    // which structures share a point depends on what is shown
   s.layer.clearLayers(); s.layer.addData({type: "FeatureCollection", features: s.shown});
 }
 function setFragility(s, id){
@@ -1553,6 +1561,46 @@ function buildingPopup(props, coords, inv, s, f){
   return html;
 }
 
+/* Several structures at one point. An inventory may give a group of structures one position: HCAI gives every building
+   of a hospital the hospital's coordinates, and some addresses of the LA Times survey hold several buildings. Their
+   markers lie on top of one another, so the popup of any of them steps through all that are shown at that point, in the
+   inventory's order, starting from the first. Nothing is moved on the map. */
+let PAGER = null;                                       // the group whose popup is open, and the one of them it shows
+const pointKey = f => f.geometry.coordinates[1] + "," + f.geometry.coordinates[0];
+function togetherAt(s, f){
+  if (!s.together){
+    s.together = new Map();
+    for (const g of s.shown){ const k = pointKey(g); if (!s.together.has(k)) s.together.set(k, []); s.together.get(k).push(g); }
+  }
+  return s.together.get(pointKey(f)) || [f];
+}
+function pointPopup(s, f, lyr){
+  const group = f.geometry ? togetherAt(s, f) : [f];
+  if (group.length < 2) return buildingPopup(f.properties, f.geometry && f.geometry.coordinates, s.inv, s, f);
+  if (!PAGER || PAGER.group !== group || PAGER.lyr !== lyr) PAGER = {s, group, lyr, i: 0};
+  const g = group[PAGER.i], n = group.length, titleOf = x => { const t = x.properties[s.inv.popup ? s.inv.popup.title : "name"]; return blank(t) ? "Structure" : String(t); };
+  return `<div class="pop-pager"><span class="pop-count" aria-live="polite"><b>${PAGER.i + 1}</b> of ${fmt(n)} ${esc(s.units(n))} at this point</span>`
+    + `<button type="button" data-pager="-1">Previous</button><button type="button" data-pager="1">Next</button>`
+    + `<select data-pager-pick aria-label="Go to another of the ${esc(s.units(n))} at this point">`
+    + group.map((x, k) => `<option value="${k}"${k === PAGER.i ? " selected" : ""}>${k + 1}. ${esc(titleOf(x))}</option>`).join("") + `</select></div>`
+    + buildingPopup(g.properties, g.geometry.coordinates, s.inv, s, g);
+}
+function turnPage(i, control){
+  const popup = PAGER && PAGER.lyr.getPopup();
+  if (!popup) return;
+  PAGER.i = (i + PAGER.group.length) % PAGER.group.length;
+  popup.update();                                       // draws the popup again, which asks pointPopup for the page now chosen
+  const again = popup.getElement() && popup.getElement().querySelector(control);      // the control used was redrawn: keep the keyboard on it
+  if (again) again.focus();
+}
+/* The page is turned once the click has run its course. Leaflet tells a click inside a popup from a click on the map by
+   where the clicked element sits; redrawing the popup at once would remove that element, and the click would close the popup. */
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".pop-pager [data-pager]"), step = b && Number(b.dataset.pager);
+  if (b && PAGER) setTimeout(() => PAGER && turnPage(PAGER.i + step, `[data-pager="${step}"]`), 0); });
+document.addEventListener("change", e => { const pick = e.target.matches && e.target.matches(".pop-pager [data-pager-pick]") ? Number(e.target.value) : null;
+  if (pick !== null && PAGER) setTimeout(() => PAGER && turnPage(pick, "[data-pager-pick]"), 0); });
+map.on("popupclose", () => { PAGER = null; });
+
 function failInventory(s, message){
   s.ready = false; s.count.textContent = "Could not be loaded";
   s.body.innerHTML = `<p class="haz-note">${esc(message)}</p>`;
@@ -1562,7 +1610,7 @@ function loadPoints(s){
     pointToLayer: (f, latlng) => L.circleMarker(latlng, buildingActive(s)          // colored by its damage estimate where there is one
       ? {radius:7, color:"#1B2836", weight:1, fillColor:metricColor(bldValue(s, s.dmgMap.get(f)), bldMetric(s) === "pex" ? "pex" : bldMetric(s)), fillOpacity:.95}
       : {radius:7, color:"#13202E", weight:1.5, fillColor:s.inv.color, fillOpacity:.9}),
-    onEachFeature: (f, lyr) => lyr.bindPopup(() => buildingPopup(f.properties, f.geometry && f.geometry.coordinates, s.inv, s, f), {maxWidth:300})
+    onEachFeature: (f, lyr) => lyr.bindPopup(() => pointPopup(s, f, lyr), {maxWidth:300})
   });
   fetch(s.inv.file).then(r => r.json()).then(gj => {
     fillInventory(s, gj, gj.features.filter(f => f.geometry));

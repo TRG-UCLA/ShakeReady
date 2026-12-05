@@ -88,6 +88,53 @@
     {"id": "use", "type": "select", "field": "name", "label": "Occupancy", "any": "Any occupancy", "order": "count", "counts": true, "none": "Not recorded"},
     {"id": "update", "type": "select", "field": "Update", "label": "Source's update note", "any": "Any", "cases": [{"label": "Recorded as demolished", "contains": "demolished"}, {"label": "Not recorded as demolished", "lacks": "demolished"}, {"label": "Has an update note", "present": true}, {"label": "No update note", "present": false}]}
    ]
+  },
+  {
+   "id": "hcai-hospital-buildings",
+   "title": "California hospital buildings by HCAI",
+   "format": "geojson-points",
+   "file": "data/hcai_hospital_buildings.geojson",
+   "color": "#9B7BE0",
+   "visible": false,
+   "unit": ["building", "buildings"],
+   "note": "Each building is placed at its hospital's coordinates, the only position HCAI publishes. The buildings of one hospital therefore share one point, and the shaking read for a building is the shaking at that point. On the map, click a point and step through its buildings in the popup.",
+   "fragilities": [],
+   "popup": {"title": "building_name", "rows": [
+    ["Hospital", "facility_name"],
+    ["Address", "facility_address"],
+    ["HCAI building number", "building_number"],
+    ["SPC rating", "spc_rating"],
+    ["SPC rating confirmed by HCAI", "spc_confirmed"],
+    ["NPC rating", "npc_rating"],
+    ["2007 HAZUS score, %", "hazus_score_2007"],
+    ["2010 HAZUS score, %", "hazus_score_2010"],
+    ["Stories", "stories"],
+    ["Height, ft", "height_ft"],
+    ["Building code", "building_code"],
+    ["Year completed", "year_completed"],
+    ["Acute care to leave the building by", "remove_gac_services_date"],
+    ["HCAI's notice", "ab1882_notice"],
+    ["Instrumented", "instrumented"],
+    ["Building page", "building_url", "Open the building's page at HCAI"],
+    ["Site plan", "site_plan_url", "Open the hospital's site plan at HCAI"]
+   ]},
+   "filters": [
+    {"id": "q", "type": "text", "fields": ["facility_name", "building_name", "city", "facility_address"], "label": "Hospital, building, city or address contains"},
+    {"id": "county", "type": "select", "field": "county", "label": "County", "any": "Any county", "order": "name", "counts": true},
+    {"id": "spc", "type": "checks", "field": "spc", "label": "Structural Performance Category (SPC)", "counts": true, "columns": 3, "options": ["1", "2", "3", "4", "4D", "5"], "note": "HCAI's rating of the structure. It assigns SPC 1 to buildings that may be at risk of collapse in a strong earthquake, and SPC 5 to buildings reasonably capable of providing services after one."},
+    {"id": "conf", "type": "checks", "field": "spc_confirmed", "label": "SPC rating confirmed by HCAI", "counts": true, "columns": 2, "options": [{"value": "Yes", "label": "Confirmed"}, {"value": "No", "label": "Not yet confirmed"}], "note": "HCAI marks a rating it has not yet confirmed with an s, as in 5s."},
+    {"id": "npc", "type": "checks", "field": "npc_rating", "label": "Nonstructural Performance Category (NPC)", "counts": true, "columns": 3, "options": ["1", "2", "2s", "3", "3R", "4", "4s", "4D-L1", "4D-L2", "5", "5s"], "note": "HCAI's rating of the building's nonstructural systems and equipment, as HCAI writes it."},
+    {"type": "group", "label": "HAZUS scores", "filters": [
+     {"id": "h07", "type": "range", "field": "hazus_score_2007", "label": "2007 HAZUS score, %", "min": 0, "max": 100, "step": "any", "note": "HCAI describes the score as a building's probability of collapse in a significant earthquake, assessed with HAZUS. {missing} buildings have no 2007 score and are left out when a range is set."},
+     {"id": "h10", "type": "range", "field": "hazus_score_2010", "label": "2010 HAZUS score, %", "min": 0, "max": 100, "step": "any", "note": "{missing} buildings have no 2010 score and are left out when a range is set."}
+    ]},
+    {"id": "st", "type": "range", "field": "stories", "label": "Number of stories", "min": 0, "note": "{missing} buildings have no story count and are left out when a range is set."},
+    {"id": "ht", "type": "range", "field": "height_ft", "label": "Height, feet", "min": 0, "step": "any", "note": "{missing} buildings have no height and are left out when a range is set."},
+    {"id": "yc", "type": "range", "field": "year_completed", "label": "Year completed", "words": ["from", "to"], "min": 1800, "max": 2030, "note": "{missing} buildings have no year and are left out when a range is set."},
+    {"id": "cy", "type": "range", "field": "building_code_year", "label": "Year of the building code", "words": ["from", "to"], "min": 1800, "max": 2030, "note": "{missing} buildings have no code on record and are left out when a range is set."},
+    {"id": "inst", "type": "checks", "field": "instrumented", "label": "Instrumented, as HCAI records it", "counts": true, "columns": 1, "options": ["Yes", "Yes Non-CSMIP", "No"]},
+    {"id": "notice", "type": "select", "field": "ab1882_notice", "label": "HCAI's notice for the building", "any": "Any", "cases": [{"label": "May not be repairable or functional after an earthquake", "contains": "may not be repairable or functional"}, {"label": "Earthquake Resilient", "contains": "Earthquake Resilient"}, {"label": "No notice", "present": false}]}
+   ]
   }
  ],
  "fragilities": [

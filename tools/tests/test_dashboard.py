@@ -133,6 +133,8 @@ def do(page, key, actions):
             hit = [t for t in texts if t.startswith(a[2])]; assert len(hit) == 1, (a, hit)
             page.select_option(f'#f-{key}-{a[1]}', label=hit[0])
         elif a[0] == 'tick': tick(page, key, a[1])
+        elif a[0] == 'tick_in':                                            # a box of one named filter: two filters may offer the same label, as SPC 2 and NPC 2
+            page.locator(f'#inv-{key} .frow[aria-labelledby="f-{key}-{a[1]}-l"] label').filter(has_text=re.compile(r'^\s*' + re.escape(a[2]) + r'(\s*\([\d,]+\))?\s*$')).locator('input').check()
         elif a[0] == 'text': page.fill(f'#f-{key}-{a[1]}', a[2])
     page.click(f'#inv-{key} .btn-apply')
 def shown(page, key):
@@ -181,7 +183,8 @@ BRIDGE = {
 
 # ------------------------------------------------------------------ buildings: settings and independent counts
 CS = [f['properties'] for f in json.load(open(f'{SITE}/data/csmip_instrumented_buildings.geojson'))['features']]
-LT = [f['properties'] for f in json.load(open(f'{SITE}/data/latimes_concrete_buildings.geojson'))['features']]
+LTF = json.load(open(f'{SITE}/data/latimes_concrete_buildings.geojson'))['features']
+LT = [f['properties'] for f in LTF]
 has = lambda p, fields, *words: all(w in '\n'.join(str(p[f]) for f in fields if p.get(f) not in (None, '')).lower() for w in words)
 between = lambda v, lo, hi: v is not None and (lo is None or v >= lo) and (hi is None or v <= hi)
 ND = 'Instrumented Non-Ductile Buildings'
@@ -235,6 +238,68 @@ LATIMES = {
 }
 for c in sorted(set(p['hazus_fragility_class'] for p in LT)): LATIMES['class_' + c] = ([('select_prefix', 'class', c + ' (')], (lambda c: lambda p: p['hazus_fragility_class'] == c)(c))
 for u in sorted(set(p['name'] for p in LT if p['name'])): LATIMES['use_' + u] = ([('select_prefix', 'use', u + ' (')], (lambda u: lambda p: p['name'] == u)(u))
+
+# ------------------------------------------------------------------ hospital buildings: settings and independent counts
+HK = 'hcai-hospital-buildings'
+HBF = json.load(open(f'{SITE}/data/hcai_hospital_buildings.geojson'))['features']
+HB = [f['properties'] for f in HBF]
+HQ = ('facility_name', 'building_name', 'city', 'facility_address')
+NOTICE = 'may not be repairable or functional'
+HOSPITAL = {
+ 'none': ([], lambda p: True),
+ 'text_kaiser': ([('text', 'q', 'kaiser')], lambda p: has(p, HQ, 'kaiser')),
+ 'text_two_words': ([('text', 'q', 'children tower')], lambda p: has(p, HQ, 'children', 'tower')),
+ 'text_caps_spaces': ([('text', 'q', '  CANOPY   Long  beach ')], lambda p: has(p, HQ, 'canopy', 'long', 'beach')),
+ 'text_address': ([('text', 'q', 'wilson ter glendale')], lambda p: has(p, HQ, 'wilson', 'ter', 'glendale')),
+ 'text_nothing': ([('text', 'q', 'zzzz')], lambda p: False),
+ 'county_los_angeles': ([('select_prefix', 'county', 'Los Angeles (')], lambda p: p['county'] == 'Los Angeles'),
+ 'county_alameda': ([('select_prefix', 'county', 'Alameda (')], lambda p: p['county'] == 'Alameda'),
+ 'county_san_diego': ([('select_prefix', 'county', 'San Diego (')], lambda p: p['county'] == 'San Diego'),
+ 'spc_1': ([('tick_in', 'spc', '1')], lambda p: p['spc'] == '1'),
+ 'spc_1_2': ([('tick_in', 'spc', '1'), ('tick_in', 'spc', '2')], lambda p: p['spc'] in ('1', '2')),
+ 'spc_3': ([('tick_in', 'spc', '3')], lambda p: p['spc'] == '3'),
+ 'spc_4_not_4d': ([('tick_in', 'spc', '4')], lambda p: p['spc'] == '4'),
+ 'spc_4d': ([('tick_in', 'spc', '4D')], lambda p: p['spc'] == '4D'),
+ 'spc_5': ([('tick_in', 'spc', '5')], lambda p: p['spc'] == '5'),
+ 'spc_all_six': ([('tick_in', 'spc', c) for c in ('1', '2', '3', '4', '4D', '5')], lambda p: p['spc'] is not None),
+ 'confirmed': ([('tick_in', 'conf', 'Confirmed')], lambda p: p['spc_confirmed'] == 'Yes'),
+ 'not_confirmed': ([('tick_in', 'conf', 'Not yet confirmed')], lambda p: p['spc_confirmed'] == 'No'),
+ 'spc_5_not_confirmed': ([('tick_in', 'spc', '5'), ('tick_in', 'conf', 'Not yet confirmed')], lambda p: p['spc_rating'] == '5s'),
+ 'npc_2': ([('tick_in', 'npc', '2')], lambda p: p['npc_rating'] == '2'),
+ 'npc_2s': ([('tick_in', 'npc', '2s')], lambda p: p['npc_rating'] == '2s'),
+ 'npc_4d': ([('tick_in', 'npc', '4D-L1'), ('tick_in', 'npc', '4D-L2')], lambda p: p['npc_rating'] in ('4D-L1', '4D-L2')),
+ 'npc_5_5s': ([('tick_in', 'npc', '5'), ('tick_in', 'npc', '5s')], lambda p: p['npc_rating'] in ('5', '5s')),
+ 'npc_3r': ([('tick_in', 'npc', '3R')], lambda p: p['npc_rating'] == '3R'),
+ 'hazus07_any': ([('range', '5-h07', '0', None)], lambda p: p['hazus_score_2007'] is not None),
+ 'hazus07_1_up': ([('range', '5-h07', '1', None)], lambda p: between(p['hazus_score_2007'], 1, None)),
+ 'hazus07_decimals': ([('range', '5-h07', '0.5', '0.75')], lambda p: between(p['hazus_score_2007'], 0.5, 0.75)),
+ 'hazus10_10_up': ([('range', '5-h10', '10', None)], lambda p: between(p['hazus_score_2010'], 10, None)),
+ 'hazus10_to_1': ([('range', '5-h10', None, '1')], lambda p: between(p['hazus_score_2010'], None, 1)),
+ 'hazus_both': ([('range', '5-h07', '0', None), ('range', '5-h10', '0', None)], lambda p: p['hazus_score_2007'] is not None and p['hazus_score_2010'] is not None),
+ 'stories_zero': ([('range', 'st', '0', '0')], lambda p: p['stories'] == 0),
+ 'stories_1': ([('range', 'st', '1', '1')], lambda p: p['stories'] == 1),
+ 'stories_8_up': ([('range', 'st', '8', None)], lambda p: between(p['stories'], 8, None)),
+ 'stories_to_100': ([('range', 'st', None, '100')], lambda p: p['stories'] is not None),
+ 'height_100_up': ([('range', 'ht', '100', None)], lambda p: between(p['height_ft'], 100, None)),
+ 'height_decimals': ([('range', 'ht', '35.5', '44.17')], lambda p: between(p['height_ft'], 35.5, 44.17)),
+ 'height_to_1000': ([('range', 'ht', None, '1000')], lambda p: p['height_ft'] is not None),
+ 'completed_to_1972': ([('range', 'yc', None, '1972')], lambda p: between(p['year_completed'], None, 1972)),
+ 'completed_1973_1994': ([('range', 'yc', '1973', '1994')], lambda p: between(p['year_completed'], 1973, 1994)),
+ 'completed_2020_up': ([('range', 'yc', '2020', None)], lambda p: between(p['year_completed'], 2020, None)),
+ 'code_to_1970': ([('range', 'cy', None, '1970')], lambda p: between(p['building_code_year'], None, 1970)),
+ 'code_2019_up': ([('range', 'cy', '2019', None)], lambda p: between(p['building_code_year'], 2019, None)),
+ 'instrumented_yes': ([('tick_in', 'inst', 'Yes')], lambda p: p['instrumented'] == 'Yes'),
+ 'instrumented_other': ([('tick_in', 'inst', 'Yes Non-CSMIP')], lambda p: p['instrumented'] == 'Yes Non-CSMIP'),
+ 'instrumented_either': ([('tick_in', 'inst', 'Yes'), ('tick_in', 'inst', 'Yes Non-CSMIP')], lambda p: p['instrumented'] != 'No'),
+ 'instrumented_no': ([('tick_in', 'inst', 'No')], lambda p: p['instrumented'] == 'No'),
+ 'notice_may_not': ([('select_prefix', 'notice', 'May not be repairable')], lambda p: NOTICE in (p['ab1882_notice'] or '')),
+ 'notice_resilient': ([('select_prefix', 'notice', 'Earthquake Resilient (')], lambda p: 'Earthquake Resilient' in (p['ab1882_notice'] or '')),
+ 'notice_none': ([('select_prefix', 'notice', 'No notice (')], lambda p: p['ab1882_notice'] is None),
+ 'combo_old_weak_la': ([('select_prefix', 'county', 'Los Angeles ('), ('tick_in', 'spc', '1'), ('tick_in', 'spc', '2'), ('range', 'yc', None, '1972'), ('range', 'st', '4', None)],
+                       lambda p: p['county'] == 'Los Angeles' and p['spc'] in ('1', '2') and between(p['year_completed'], None, 1972) and between(p['stories'], 4, None)),
+ 'combo_scores': ([('tick_in', 'spc', '2'), ('range', '5-h10', '5', None), ('tick_in', 'npc', '2')], lambda p: p['spc'] == '2' and between(p['hazus_score_2010'], 5, None) and p['npc_rating'] == '2'),
+}
+for c in sorted(set(p['county'] for p in HB)): HOSPITAL['county_' + c] = ([('select_prefix', 'county', c + ' (')], (lambda c: lambda p: p['county'] == c)(c))
 
 def run_cases(page, key, cases, records, label):
     open_section(page, key)
@@ -291,15 +356,17 @@ def get_shaking(page, block, kind):
 
 def check_shaking(page):
     """The Damage part has a block for each inventory turned on, and each gives its shaking values, equal to the reference."""
-    blocks = [('bridges', 'nbi-bridges', len(R)), ('csmip-buildings', 'csmip-buildings', len(CS)), ('latimes-concrete', 'latimes-concrete', len(LT))]
+    blocks = [('bridges', 'nbi-bridges', len(R)), ('csmip-buildings', 'csmip-buildings', len(CS)), ('latimes-concrete', 'latimes-concrete', len(LT)), (HK, HK, len(HB))]
     seen = lambda: [page.is_visible(f'#dmg-block-{b}') for b, _, _ in blocks]
     page.click('#tab-inventory'); open_section(page, 'nbi-bridges'); page.click('#inv-nbi-bridges .btn-reset'); page.click('#tab-damage')
-    check('Damage part: only the inventory that is turned on has a block, and its fragility choice', seen() == [True, False, False] and not page.is_visible('#dmg-none') and not page.is_visible('#frag-latimes-concrete'), seen())
+    check('Damage part: only the inventory that is turned on has a block, and its fragility choice', seen() == [True, False, False, False] and not page.is_visible('#dmg-none') and not page.is_visible('#frag-latimes-concrete'), seen())
     check('Damage part: the fragility choice is there for the bridges', page.is_visible('#fragility') and page.locator('#fragility option').all_inner_texts() == ['HAZUS highway bridges', 'Box girders (Chen et al. 2025)', 'None: shaking values only'], page.locator('#fragility option').all_inner_texts())
-    page.click('#tab-inventory'); page.check('#lyr-csmip-buildings'); page.check('#lyr-latimes-concrete'); page.click('#tab-damage')
-    check('Damage part: a block for each inventory turned on', seen() == [True, True, True], seen())
+    page.click('#tab-inventory'); page.check('#lyr-csmip-buildings'); page.check('#lyr-latimes-concrete'); page.check(f'#lyr-{HK}'); page.click('#tab-damage')
+    check('Damage part: a block for each inventory turned on', seen() == [True, True, True, True], seen())
     page.select_option('#frag-latimes-concrete', value='')            # no fragilities for now: this part is about the shaking values
     check('Damage part: an inventory without fragilities says so and offers no choice', 'No fragilities are defined for this inventory' in page.inner_text('#dmg-block-csmip-buildings') and page.locator('#dmg-block-csmip-buildings select').count() == 0)
+    check('Damage part: the hospital buildings have no fragilities, and their block says so', 'No fragilities are defined for this inventory' in page.inner_text(f'#dmg-block-{HK}') and page.locator(f'#dmg-block-{HK} select').count() == 0
+          and page.inner_text(f'#dmg-block-{HK} .inv-count') == f'{len(HB):,} buildings', page.inner_text(f'#dmg-block-{HK}')[:160])
     for hazard, level in (('test-scenario', None), ('test-map', 'rp2475')):
         choose_hazard(page, hazard, level)
         for block, inv, n in blocks:
@@ -309,6 +376,13 @@ def check_shaking(page):
             gname, gtext = get_shaking(page, block, 'geojson'); gj = json.loads(gtext); value = lambda v: None if v == '' else float(v)
             check(f'shaking values {hazard}/{level} {inv}: the GeoJSON holds the same values', len(gj['features']) == n and name.endswith('.csv') and gname.endswith('.geojson') and gj['about'][0].startswith('ShakeReady shaking values')
                   and all(str(f['properties'][rcols[0]]) == r[0] and [f['properties'][c] for c in rcols[3:]] == [value(v) for v in r[3:]] for f, r in zip(gj['features'], rrows)), gname)
+            if block == HK:                                               # what an inventory's note says goes into its table, and only into its own
+                note = [l for l in text.splitlines() if l.startswith('# Note on this inventory: ')]
+                check(f'shaking values {hazard}/{level} {inv}: the header carries the note on the inventory', len(note) == 1 and "Each building is placed at its hospital's coordinates" in note[0] and 'the shaking at that point' in note[0], note)
+                same = collections.defaultdict(set)                           # every building of a hospital is at one point, so it has one set of values
+                for r, f in zip(rows, HBF): same[tuple(f['geometry']['coordinates'])].add(tuple(r[cols.index(c)] for c in rcols[3:]))
+                check(f'shaking values {hazard}/{level} {inv}: the buildings at one point have the same shaking', len(same) == len({tuple(f['geometry']['coordinates']) for f in HBF}) and all(len(v) == 1 for v in same.values()), len(same))
+            elif block != 'bridges': check(f'shaking values {hazard}/{level} {inv}: no note in the header of an inventory that has none', not any(l.startswith('# Note on this inventory') for l in text.splitlines()))
             if block != 'bridges':
                 txt = page.inner_text(f'#dmg-block-{block} .shake-sum'); vals = sorted(float(r[rcols.index('sa10_g')]) for r in rrows if r[rcols.index('sa10_g')] != '')
                 row = re.search(r'Sa\(1\.0 s\)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)', txt)
@@ -317,7 +391,13 @@ def check_shaking(page):
     lines = text.splitlines()
     check('shaking table: the header names its sources', any(l.startswith('# Hazard layer: TEST hazard map') for l in lines) and any('Each building is evaluated at its own site' in l for l in lines)
           and any(l.startswith('# Recorded choices in effect: DMG-01, DMG-02, DMG-03, DMG-05, DMG-08, DMG-10.') for l in lines) and not any('${' in l for l in lines), [l for l in lines if l.startswith('# Recorded') or '${' in l])
-    page.click('#tab-inventory'); open_section(page, 'latimes-concrete'); do(page, 'latimes-concrete', [('tick', 'C2L')]); page.click('#tab-damage')
+    page.click('#tab-inventory'); open_section(page, HK); do(page, HK, [('tick_in', 'spc', '1'), ('select_prefix', 'county', 'Los Angeles (')]); page.click('#tab-damage')
+    name, text = get_shaking(page, HK, 'csv'); cols, rows = table_of(text); rcols, rrows = shaking_reference(SITE, HK, 'test-map', 'rp2475')
+    want = [r for r, p in zip(rrows, HB) if p['spc'] == '1' and p['county'] == 'Los Angeles']
+    check('shaking table: the hospital buildings filtered, with their own attributes', [[r[cols.index(c)] for c in rcols] for r in rows] == want and len(want) > 0 and all(r[cols.index('spc_rating')] in ('1', '1s') and r[cols.index('county')] == 'Los Angeles' for r in rows)
+          and '# Filters in effect: County: Los Angeles; Structural Performance Category (SPC): 1' in text.splitlines() and all(c in cols for c in ('building_number', 'facility_name', 'npc_rating', 'hazus_score_2010', 'year_completed', 'site_plan_url')), (len(rows), len(want), cols[:8]))
+    page.click('#tab-inventory'); page.click(f'#inv-{HK} .btn-reset'); page.click(f'#inv-{HK} .inv-toggle'); page.uncheck(f'#lyr-{HK}')
+    open_section(page, 'latimes-concrete'); do(page, 'latimes-concrete', [('tick', 'C2L')]); page.click('#tab-damage')
     name, text = get_shaking(page, 'latimes-concrete', 'csv'); cols, rows = table_of(text); rcols, rrows = shaking_reference(SITE, 'latimes-concrete', 'test-map', 'rp2475')
     want = [r for r, p in zip(rrows, LT) if p['hazus'] == 'C2L']
     check('shaking table: a filtered table holds exactly the buildings shown, and says how it was filtered', [[r[cols.index(c)] for c in rcols] for r in rows] == want and len(want) > 0
@@ -332,9 +412,9 @@ def check_shaking(page):
     page.select_option('#fragility', index=0)
     check('bridges with their fragilities again', page.is_visible('#damage-controls') and 'Shaking at the' not in page.inner_text('#dmg-shake-bridges') and page.is_visible('#dmg-block-bridges [data-shake="csv"]') and page.is_visible('#map-legend'))
     page.click('#tab-inventory'); page.uncheck('#lyr-latimes-concrete'); page.click('#tab-damage')
-    check('Damage part: turning an inventory off removes its block', seen() == [True, True, False], seen())
+    check('Damage part: turning an inventory off removes its block', seen() == [True, True, False, False], seen())
     page.click('#tab-inventory'); page.uncheck('#lyr-csmip-buildings'); page.uncheck('#lyr-nbi-bridges'); page.click('#tab-damage')
-    check('Damage part: with nothing turned on, it says so', page.is_visible('#dmg-none') and seen() == [False, False, False], seen())
+    check('Damage part: with nothing turned on, it says so', page.is_visible('#dmg-none') and seen() == [False, False, False, False], seen())
     page.click('#tab-inventory'); page.check('#lyr-nbi-bridges'); page.click('#inv-latimes-concrete .btn-reset'); page.click('#tab-damage')
 
 # ------------------------------------------------------------------ building damage, against tools/building_damage_reference.py
@@ -462,11 +542,11 @@ def check_bridge_sets(page):
 
 def run():
     with browser_page(SITE) as page:
-        page.wait_for_function("INV.length === 3 && INV.every(s => s.ready)", timeout=60000)
+        page.wait_for_function("INV.length === 4 && INV.every(s => s.ready)", timeout=60000)
         # ---- what a first-time visitor sees
         vis = page.evaluate("INV.map(s => [s.count.textContent, s.toggle.getAttribute('aria-expanded'), s.box.checked])")
-        check('counts at start', vis == [['25,974 bridges', 'false', True], ['61 buildings', 'false', False], ['1,451 buildings', 'false', False]], vis)
-        for key in ('nbi-bridges', 'csmip-buildings', 'latimes-concrete'):
+        check('counts at start', vis == [['25,974 bridges', 'false', True], ['61 buildings', 'false', False], ['1,451 buildings', 'false', False], [f'{len(HB):,} buildings', 'false', False]], vis)
+        for key in ('nbi-bridges', 'csmip-buildings', 'latimes-concrete', HK):
             check(f'{key} closed at start', not page.is_visible(f'#inv-{key}-body') and page.locator(f'#inv-{key}-body input:visible, #inv-{key}-body select:visible').count() == 0)
             page.click(f'#inv-{key} .inv-toggle')
             check(f'{key} opens', page.is_visible(f'#inv-{key}-body') and page.is_visible(f'#inv-{key} .btn-apply') and not page.is_visible(f'#inv-{key} .inv-pending'))
@@ -532,9 +612,91 @@ def run():
         pop = page.evaluate("""() => { const m = INV[2].layer.getLayers()[0]; m.openPopup(); return document.querySelector('.leaflet-popup-content').innerText; }""")
         check('LA Times popup unchanged in form', 'HAZUS fragility class:' in pop and 'address:' in pop and 'yrblt:' in pop, pop[:200])
         page.evaluate("() => { map.closePopup(); }")
+        # ---- structures that share a point: the popup of any of them steps through all that are shown there
+        open_pop = """([i, lon, lat]) => { const ls = INV[i].layer.getLayers().filter(m => m.feature.geometry.coordinates[0] === lon && m.feature.geometry.coordinates[1] === lat);
+            const m = ls[ls.length - 1]; map.setView(m.getLatLng(), 15, {animate: false}); m.openPopup(); return ls.length; }"""                    # the marker on top is the one drawn last
+        read = lambda: page.evaluate("""() => { const el = map._popup && map._popup.isOpen() ? map._popup.getElement().querySelector('.leaflet-popup-content') : null; if (!el) return null; const c = el.querySelector('.pop-count'), sel = el.querySelector('.pop-pager select');
+            return [c ? c.innerText : null, el.querySelector('.pop-title').innerText, el.innerText, [...el.querySelectorAll('.pop-pager option')].map(o => o.textContent), sel ? sel.value : null]; }""")
+        at_page = lambda k: page.wait_for_function("k => { const c = document.querySelector('.leaflet-popup-content .pop-count'); return c && c.innerText.startsWith(k + ' of'); }", arg=k)
+        def open_at(i, point):                            # a popup closed a moment ago is still fading from the page: wait until the new one is the only one
+            n = page.evaluate(open_pop, [i, *point])
+            page.wait_for_function("() => map._popup && map._popup.isOpen() && document.querySelectorAll('.leaflet-popup').length === 1")
+            return n
+        def close_pop():
+            page.evaluate("() => { map.closePopup(); }"); page.wait_for_function("() => document.querySelectorAll('.leaflet-popup').length === 0")
+        lt_at = collections.defaultdict(list)
+        for f in LTF: lt_at[tuple(f['geometry']['coordinates'])].append(f['properties'])
+        lpt, lgroup = max(lt_at.items(), key=lambda kv: len(kv[1]))
+        n = open_at(2, lpt); got = read()
+        check('LA Times buildings that share a point can be stepped through', n == len(lgroup) == 13 and page.is_visible('.pop-pager') and got[0] == '1 of 13 buildings at this point' and f"address: {lgroup[0]['address']}" in got[2]
+              and sum(len(v) for v in lt_at.values() if len(v) > 1) == 511, (n, len(lgroup), got[0]))
+        page.click('.pop-pager [data-pager="1"]'); at_page(2); got = read()
+        check('LA Times: Next shows the next building at the point', f"address: {lgroup[1]['address']}" in got[2] and 'HAZUS fragility class:' in got[2] and page.is_visible('.leaflet-popup'), got[2][:160])
+        close_pop()
         page.uncheck('#lyr-latimes-concrete'); page.uncheck('#lyr-nbi-bridges')
         check('tab note with none shown', page.inner_text('#tabsub-inventory') == 'None shown')
         page.check('#lyr-nbi-bridges'); page.click('#inv-latimes-concrete .inv-toggle')
+        # ---- hospital buildings: the filters, the note, the buildings of one point, a popup
+        check('hospitals are not on the map until asked for', page.evaluate("INV[3].box.checked") is False and page.evaluate("map.hasLayer(INV[3].layer)") is False)
+        run_cases(page, HK, HOSPITAL, HB, 'hospitals')
+        note = page.inner_text(f'#inv-{HK} .inv-note')
+        check("hospitals: the inventory's note stands above its filters", page.is_visible(f'#inv-{HK} .inv-note') and note.startswith("Each building is placed at its hospital's coordinates, the only position HCAI publishes.")
+              and 'step through its buildings in the popup' in note and page.evaluate("id => document.getElementById(`inv-${id}-body`).firstElementChild.classList.contains('inv-note')", HK), note)
+        check('an inventory without a note shows none', page.locator('.inv-note').count() == 1)
+        labels = page.evaluate("id => [...document.querySelectorAll(`#inv-${id} .frow > label, #inv-${id} .flabel, #inv-${id} summary`)].map(l => l.textContent.trim())", HK)
+        check('hospital filter names', labels == ['Hospital, building, city or address contains', 'County', 'Structural Performance Category (SPC)', 'SPC rating confirmed by HCAI', 'Nonstructural Performance Category (NPC)', 'HAZUS scores',
+              '2007 HAZUS score, %', '2010 HAZUS score, %', 'Number of stories', 'Height, feet', 'Year completed', 'Year of the building code', 'Instrumented, as HCAI records it', "HCAI's notice for the building"], labels)
+        n_of = lambda key: collections.Counter(p[key] for p in HB)
+        check('hospital county list: every county with its count, by name', opt(f'f-{HK}-county') == ['Any county'] + [f'{k} ({v:,})' for k, v in sorted(n_of('county').items())] and len(n_of('county')) == 56, opt(f'f-{HK}-county')[:4])
+        boxes = lambda fid: page.evaluate("([id, fid]) => [...document.querySelectorAll(`#inv-${id} .frow[aria-labelledby='f-${id}-${fid}-l'] label`)].map(l => l.textContent.trim().replace(/\\s+/g, ' '))", [HK, fid])
+        check('SPC boxes: each category with its count', boxes('spc') == [f"{k} ({n_of('spc')[k]:,})" for k in ('1', '2', '3', '4', '4D', '5')] and sum(n_of('spc')[k] for k in ('1', '2', '3', '4', '4D', '5')) == len(HB) - 1, boxes('spc'))
+        check('NPC boxes: every rating in the file has a box, with its count', sorted(boxes('npc')) == sorted(f'{k} ({v:,})' for k, v in n_of('npc_rating').items()) and None not in n_of('npc_rating'), boxes('npc'))
+        check('confirmation and instrumentation boxes', boxes('conf') == [f"Confirmed ({n_of('spc_confirmed')['Yes']:,})", f"Not yet confirmed ({n_of('spc_confirmed')['No']:,})"]
+              and boxes('inst') == [f"{k} ({n_of('instrumented')[k]:,})" for k in ('Yes', 'Yes Non-CSMIP', 'No')], (boxes('conf'), boxes('inst')))
+        notice = n_of('ab1882_notice')
+        check("notice list: the three cases with their counts", opt(f'f-{HK}-notice') == ['Any', f"May not be repairable or functional after an earthquake ({sum(v for k, v in notice.items() if k and NOTICE in k):,})",
+              f"Earthquake Resilient ({notice['Earthquake Resilient']:,})", f'No notice ({notice[None]:,})'] and len(notice) == 3, opt(f'f-{HK}-notice'))
+        notes = page.evaluate("id => [...document.querySelectorAll(`#inv-${id} .fnote`)].map(p => p.textContent)", HK); blank_in = lambda key: sum(1 for p in HB if p[key] is None)
+        check('hospitals: what is missing is stated with each range', all(any(t in n for n in notes) for t in (f"{blank_in('hazus_score_2007'):,} buildings have no 2007 score", f"{blank_in('hazus_score_2010'):,} buildings have no 2010 score",
+              f"{blank_in('stories'):,} buildings have no story count", f"{blank_in('height_ft'):,} buildings have no height", f"{blank_in('year_completed'):,} buildings have no year", f"{blank_in('building_code_year'):,} buildings have no code on record")), notes)
+        h_at = collections.defaultdict(list)
+        for f in HBF: h_at[tuple(f['geometry']['coordinates'])].append(f['properties'])
+        pt, group = max(h_at.items(), key=lambda kv: len(kv[1])); alone = next(k for k, v in h_at.items() if len(v) == 1)
+        check('hospitals: the buildings stand on far fewer points than there are buildings', len(h_at) == 404 and len(group) == 30 and sum(1 for v in h_at.values() if len(v) == 1) == 34, (len(h_at), len(group)))
+        n = open_at(3, pt); got = read()
+        check('one point, many buildings: a marker for each', n == len(group), (n, len(group)))
+        check('the popup opens on the first building of the point and says how many there are', page.is_visible('.pop-pager') and got[0] == f'1 of {len(group)} buildings at this point' and got[1] == group[0]['building_name']
+              and f"HCAI building number: {group[0]['building_number']}" in got[2], got[:2])
+        check('the popup lists every building of the point, in the order of the file', got[3] == [f"{i + 1}. {q['building_name']}" for i, q in enumerate(group)] and got[4] == '0', got[3][:3])
+        page.click('.pop-pager [data-pager="1"]'); at_page(2); got = read()
+        check('Next shows the second building, and the popup stays open', got[1] == group[1]['building_name'] and f"HCAI building number: {group[1]['building_number']}" in got[2] and got[4] == '1' and page.is_visible('.leaflet-popup'), got[:2])
+        check('the keyboard stays on the button that was pressed', page.evaluate("document.activeElement && document.activeElement.dataset.pager") == '1')
+        page.click('.pop-pager [data-pager="-1"]'); at_page(1); page.click('.pop-pager [data-pager="-1"]'); at_page(len(group)); got = read()
+        check('Previous from the first goes round to the last', got[1] == group[-1]['building_name'] and got[0] == f'{len(group)} of {len(group)} buildings at this point', got[:2])
+        page.select_option('.pop-pager [data-pager-pick]', index=4); at_page(5); got = read(); b = group[4]
+        links = page.evaluate("[...document.querySelectorAll('.leaflet-popup-content a')].map(a => [a.textContent, a.href])")
+        check('the list goes straight to a building', got[1] == b['building_name'] and f"HCAI building number: {b['building_number']}" in got[2], got[:2])
+        check("a hospital building's popup: its rows and its links", f"Hospital: {b['facility_name']}" in got[2] and f"Address: {b['facility_address']}" in got[2] and f"SPC rating: {b['spc_rating']}" in got[2] and f"NPC rating: {b['npc_rating']}" in got[2]
+              and f"SPC rating confirmed by HCAI: {b['spc_confirmed']}" in got[2] and ["Open the building's page at HCAI", b['building_url']] in links and ["Open the hospital's site plan at HCAI", b['site_plan_url']] in links
+              and any(t == 'Open Street View' for t, h in links) and 'building_url' not in got[2] and 'null' not in got[2], (got[2][:400], links))
+        close_pop(); open_at(3, pt); got = read()
+        check('opened again, the popup starts from the first building', got[0] == f'1 of {len(group)} buildings at this point' and got[1] == group[0]['building_name'], got[:2])
+        close_pop()
+        cat = max(('1', '2', '3', '4', '4D', '5'), key=lambda c: (lambda k: k if 1 < k < len(group) else 0)(sum(1 for q in group if q['spc'] == c))); some = [q for q in group if q['spc'] == cat]
+        do(page, HK, [('tick_in', 'spc', cat)]); n = open_at(3, pt); got = read()
+        check('with a filter, the popup steps through the buildings shown at the point and no others', 1 < len(some) < len(group) and n == len(some) and got[0] == f'1 of {len(some)} buildings at this point'
+              and got[3] == [f"{i + 1}. {q['building_name']}" for i, q in enumerate(some)], (cat, len(some), got[0]))
+        close_pop(); page.click(f'#inv-{HK} .btn-reset')
+        n = open_at(3, alone); got = read()
+        check('a building alone at its point has a plain popup', n == 1 and got[0] is None and not page.is_visible('.pop-pager') and got[1] == h_at[alone][0]['building_name'] and 'Hospital: ' in got[2], got[:2])
+        close_pop(); page.wait_for_timeout(400)
+        px = page.evaluate("""([lon, lat]) => { const m = INV[3].layer.getLayers().find(m => m.feature.geometry.coordinates[0] === lon && m.feature.geometry.coordinates[1] === lat);
+              const pt = map.latLngToContainerPoint(m.getLatLng()), r = map.getRenderer(m), c = r._container, k = c.width / c.clientWidth, box = c.getBoundingClientRect(), mb = map.getContainer().getBoundingClientRect();
+              return [...r._ctx.getImageData(Math.round((pt.x + mb.left - box.left) * k), Math.round((pt.y + mb.top - box.top) * k), 1, 1).data]; }""", list(alone))
+        check('hospital buildings are painted in their own color', abs(px[0] - 0x9B) < 40 and abs(px[1] - 0x7B) < 40 and abs(px[2] - 0xE0) < 40 and px[3] > 150, px)
+        check('tab note with the bridges and the hospitals shown', page.inner_text('#tabsub-inventory') == '2 inventories', page.inner_text('#tabsub-inventory'))
+        page.uncheck(f'#lyr-{HK}'); page.click(f'#inv-{HK} .inv-toggle')
+        check('unticking the hospitals takes them off the map', page.evaluate("map.hasLayer(INV[3].layer)") is False and page.inner_text('#tabsub-inventory') == '25,974 bridges')
         # ---- damage: the tables the dashboard gives, against the reference code and against before the change
         tables = {}
         for hz, lv in (('test-map', None), ('test-map', 'rp2475'), ('test-scenario', None)): tables[f'{hz}/{lv}'] = download(page, hz, lv)

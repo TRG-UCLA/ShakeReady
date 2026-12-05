@@ -21,6 +21,7 @@ several (data, code, publications, people, projects).
 - `data/` — all content data (see below)
 - `tools/build_bridges.py` — builds the bridge layer from the FHWA file
 - `tools/build_csmip_buildings.py` — builds the CSMIP Instrumented Buildings inventory from the two layers as first archived
+- `tools/build_hospital_buildings.py` — builds the California hospital buildings from two files of HCAI's, which are not kept here
 - `tools/tests/` — checks of the dashboard in a browser; run after any change to it, to the registry or to a data file
 - `data/registry.json` — the inventories the dashboard offers, and each one's filters (the README explains the description)
 - `tools/hazus_bridges.py` — HAZUS bridge classes and fragility curves, with a self-test
@@ -346,7 +347,7 @@ The owner approved this design the same day ("I like this design"); his rules ar
   measure in the hazard layer at each structure shown, read as the damage calculation reads it, with the structure's
   own attributes and a header naming the sources. With no fragilities chosen, a block also shows the lowest, median and
   highest of each measure. Building popups give the shaking at the building. `tools/shaking_reference.py` is the
-  independent reference; the test compares every value for all three inventories.
+  independent reference; the test compares every value for every inventory, four since 2026-12-05.
 - **Not built, only mentioned to the owner:** a general calculation for lognormal curves by class, which would let most
   published fragilities be added without new code; a true Excel file with the sources on a second sheet (he was told
   CSV opens in Excel and did not ask for more); a fragility table of the user's own, loaded in the browser and never
@@ -453,35 +454,86 @@ on it with BRAILS++. He is thinking the propositions over. **Do not build or pub
   with a checker for it; inventories of several possible worlds; inventories too large to load, shown as summaries; and
   damage for buildings at all.
 
-## California hospital buildings: examined 2026-12-05; inventory to be built, waiting for HCAI's files
+## California hospital buildings: on the dashboard since 2026-12-05, with shaking values only
 
 The owner asked (2026-12-05): "I would like to build an inventory of CA Hospitals for seismic risk assessment and assign
-HAZUS fragilities to them. Is that possible?" He was told yes, with one gap, the structural system, and given the routes
-below. **He answered the same day: "get the inventory on the dashboard first with shaking values only", and asked to be
-guided on getting the CSV file.** So the inventory is to be built and published as soon as he attaches HCAI's files; he
-was given the steps. It gets no fragility class and no damage until he chooses a route for the building type. His rule
-on new inventories, under "Decisions already made", applies: it sits beside the others. Nothing is built yet.
+HAZUS fragilities to them. Is that possible?" He was told yes, with one gap, the structural system. **He answered: "get
+the inventory on the dashboard first with shaking values only"**, and attached HCAI's files the same day. The inventory
+is built and published. **It has no fragility class and gets no damage estimate until he chooses a route for the building
+type** (see "The gap" below). His rule on new inventories applies: it sits beside the others.
 
-- **The source is the state's.** The Department of Health Care Access and Information (HCAI, formerly OSHPD) rates every
-  general acute care hospital building and republishes the list every two weeks. Public files, keyed by facility number
-  and building number (such as `BLD-01281`):
-  - *Hospital Building Data* (`data.chhs.ca.gov/dataset/hospital-building-data`). By its own description: height, number
-    of stories, the building code used for design, the year completed, the SPC rating, and a link to the building's page
-    in HCAI's eServices portal.
-  - *Seismic Ratings and Collapse Probabilities of California Hospitals* (same portal): the SPC and NPC ratings, and the
-    collapse probability HCAI computed with HAZUS.
-  - The same ratings as a PDF, `hcai.ca.gov/document/spc-npc-ratings-list/` (250 pages; the copy read was dated
-    10/16/2026). Its columns: County Code, Facility Nbr, Facility Name, City, Building Nbr, Building Name, Building
-    Status, SPC Rating, 2007 Hazus Score (%), 2010 Hazus Score (%), HCAI NPC Rating, AB 1882 Notice. **No structural
-    system and no coordinates.** Building Status includes rows that are not hospital buildings to analyze (tanks,
-    tunnels, equipment yards, "Not a Building Structure", skilled nursing only, outpatient only, proposed, under
-    construction). Which rows make the inventory is a choice, and the owner's.
-- **Not confirmed: the columns of the two CSV files.** This workspace cannot reach `data.chhs.ca.gov` (its downloads
-  redirect to a store that is refused, and the portal's preview pages do not render for the web tool). So it is not
-  known whether *Hospital Building Data* carries latitude and longitude, or whether any public file carries a structural
-  system. **Ask the owner to attach both CSV files and their data dictionaries, and read the columns before anything
-  else.** HCAI's Facility Detail page (`hcai.ca.gov/facilities/building-safety/facility-detail/`) also links a Google
-  Earth file of the general acute care facilities, and gives site plans by facility; its dashboard could not be read.
+- **The inventory.** `tools/build_hospital_buildings.py <CSV> <KMZ>` writes `data/hcai_hospital_buildings.geojson` and
+  `.csv`: 3,198 buildings in service at 405 general acute care hospitals, as HCAI's files stood on 25 November 2026. In
+  the registry it is `hcai-hospital-buildings`, titled "California hospital buildings by HCAI", off at the start like the
+  other building inventories. **The title is Claude's wording, after "National Bridge Inventory by FHWA"; the owner was
+  told it is his to change.** It is the `title` in the registry, the row on the Data page, and the dataset's title in
+  `tools/provenance_sources.json`.
+- **Two files of HCAI's, neither kept in this repository.** They are recorded by checksum, as the FHWA file is. The owner
+  has them: he attached `hospital-building-data-809d_dlo.zip` (the portal's archive: the table, its data dictionary, a
+  package description) and `CAHospitalsMobile.kmz` on 2026-12-05. HCAI replaces both every two weeks, so that state
+  cannot be downloaded again. **To rebuild from the same state, ask him for the two files. To update, ask him to download
+  both on the same day** (the README says where), run the script, then put the new checksums and counts into
+  `tools/provenance_sources.json` and into every text that states a number (the Data page, the dashboard's panel
+  footer, this note), run `tools/build_provenance.py`, and run the tests. This workspace cannot reach
+  `data.chhs.ca.gov`, and the web tool's requests to it stalled on approvals and were refused: do not try again, ask
+  for the files.
+  - *Hospital Building Data* (CSV, 4,716 rows, 18 columns): County Code, Perm ID, Facility Name, City, Building Nbr,
+    Building Name, Building Status, SPC Rating *, Building URL, Height (ft), Stories, Building Code, Building Code Year,
+    Year Completed, AB 1882 Notice, Latitude, Longitude, Count. **The latitude and longitude are the hospital's, not the
+    building's. There is no structural system.**
+  - *The Google Earth file*: one placemark for each hospital, with its address, a link to its site plan, and a table of
+    its buildings that adds the NPC rating, the 2007 and 2010 HAZUS scores, the date for removing acute care services,
+    and "Instrumented". It was asked for only in case the table had no coordinates. It turned out to carry, for the same
+    day, the ratings of the other dataset (*Seismic Ratings and Collapse Probabilities of California Hospitals*, which he
+    did not attach), so it was used. The two files agree on every shared value of every building, and the script stops
+    if they do not.
+- **Decisions HSP-01 to HSP-06**, in `tools/provenance_sources.json` and on the Methods page: only rows whose status is
+  "OSHPD 1-In Service" (1,517 rows left out, counted by status in the published file's own record); one row repeated
+  with a placeholder city left out; every building at its hospital's point (3,198 buildings on 404 points, 30 at the
+  most); both files read as Windows-1252; the join of the two files; the SPC category and its confirmation read from the
+  rating. **HSP-01 was told to the owner before it was applied, in these words: the rows HCAI lists as hospital buildings
+  in service, leaving out tanks, tunnels, equipment yards and the like. He attached the files without comment. He was
+  then told what the rule takes in and leaves out:** "in service" includes canopies, central plants and corridors that
+  HCAI rates as separate buildings (1,965 of the 3,198 have one story), and it leaves out 82 buildings that HCAI marks as
+  holding no general acute care, some with HAZUS scores, as well as 299 under construction. Change the rule at his word,
+  in the script first.
+- **On the dashboard:** filters (hospital, building, city or address; county; SPC; whether the rating is confirmed; NPC;
+  the two HAZUS scores; stories; height; year completed; code year; instrumented; HCAI's notice), a popup described in
+  the registry, and in the Damage part a block that says no fragilities are defined and offers the shaking values.
+- **Two general additions to the dashboard were needed, and the owner was told of both.** Before the files came, this
+  note and Claude's reply to him said the inventory would need no new dashboard code. That stopped being true when the
+  coordinates turned out to be the hospital's.
+  - *An inventory's `note`*, in the registry: shown above its filters and written into the header of its shaking
+    tables. The hospitals' note says that the buildings of a hospital share one point.
+  - *Structures at one point*: `pointPopup`, `togetherAt`, `turnPage` and `PAGER` in `dashboard.html`. Where structures
+    shown share a position, the popup of any of them steps through all of them ("1 of 21 buildings at this point",
+    Previous, Next, and a list), in the order of the file. Nothing is moved on the map. **This changed the LA Times
+    buildings too:** 511 of them share 188 points, and those under the top marker could not be reached before.
+  - The page is turned after the click has run its course (`setTimeout`), on purpose. Leaflet tells a click inside a
+    popup from a click on the map by where the clicked element sits; redrawing the popup at once removed that element,
+    and the click closed the popup. In a test, a popup just closed is still fading from the page for a moment: read
+    the map's own popup, not the first one in the page.
+- **Checked.** The script reads the source a second time by column position and compares every building written with
+  its row. `tools/tests/test_dashboard.py` has 107 hospital settings against independent counts, the stepping through a
+  point (hospitals and LA Times), the note, and the shaking table against `tools/shaking_reference.py` for all 3,198
+  buildings on two made-up layers. On 2026-12-05: 621 checks passed, none failed (361 before this work).
+- **Noticed in HCAI's data and left as recorded** (the script prints them): 14 buildings with 0 stories (passages,
+  vaults, a canopy, a foot bridge, and the "West Wing" of USC Arcadia Hospital); one with a height of 0; three completed
+  before the year of their code; "Redwoord City" for one building of Kaiser Redwood City; one building in service with
+  no SPC rating; the category 4D, which is in the file and not in HCAI's dictionary. The owner was told only that a
+  few odd values are left as recorded, with the 0-story buildings as the example.
+- **Not done, and not asked for:** a position for each building (the site plans linked from every building show where
+  it stands; footprints would have to be matched to them); the buildings left out by HSP-01; the *Seismic Ratings and
+  Collapse Probabilities* dataset, whose data dictionary would say what sets the 2007 HAZUS score apart from the 2010
+  one (HCAI's two files do not; see HSP-05); coloring the hospital buildings by a rating on the map.
+- **HCAI's Terms of Use were not read.** The portal could not be opened from the workspace. The dataset's own record
+  says only "See Terms of Use" and that use "is subject to the CHHS Terms of Use"; the provenance record quotes it and
+  the Data page says so. The derived inventory is published and HCAI's files as received are not. The owner was told.
+
+### The gap: the structural system (nothing built, and the owner has not chosen a route)
+
+- **Still put to the owner:** which route to take for the building type. He was offered a draft of a request to HCAI's
+  Seismic Compliance Unit and chose to put the inventory up first.
 - **What Hazus asks for.** A building's class is its building type with height, and its design level. The following was
   read from Hazus 6.1 through a web tool's summary of FEMA's copy, **not from the manual on file: check every item
   against the pages before use.** Section 6 covers essential facilities. Table 6-1 classes hospitals by beds (EFHS under
@@ -517,19 +569,13 @@ on new inventories, under "Decisions already made", applies: it sits beside the 
   complete damage times the probability of complete damage. HCAI's published collapse probabilities would be a check
   on an implementation, though the site motions it used (the lesser of the deterministic motion and the motion with a
   10% chance of exceedance in 50 years) are not published with them. The appendix was not read in full.
-- **What the site would need.** The inventory needs no new dashboard code: a `geojson-points` file, a build script, its
-  entry and filters in the registry, and its provenance. It could go on the dashboard before any class exists, with
-  shaking values for download, as the owner's rule for inventories without fragilities provides. Damage needs a class
-  for each building (`class_field`), each building's UBC zone (3 or 4), and `tools/hazus_buildings.py` with its
-  fragility file extended beyond the twelve concrete classes to the other building types and design levels, including
-  the Special tables, transcribed and compared with page images as before. **Ask for the manual: it is not in the
-  repository.** Keep the reference, the page and the test in step, as for the LA Times buildings.
-- **Where it stands with the owner.** Asked for and not yet received: the two CSV files with their data dictionaries,
-  attached in chat, and HCAI's Google Earth file of the general acute care facilities in case the building file has no
-  coordinates. Told to him and not yet confirmed: unless he says otherwise, the inventory takes the rows HCAI lists as
-  hospital buildings in service and leaves out the rows that are not buildings (tanks, tunnels, equipment yards and the
-  like), with the rule recorded as a decision and shown on the Methods page. Still open: the route for the building
-  type.
+- **What damage would need.** A class for each building (`class_field`), each building's UBC zone (3 or 4), and
+  `tools/hazus_buildings.py` with its fragility file extended beyond the twelve concrete classes to the other building
+  types and design levels, including the Special tables, transcribed and compared with page images as before. **Ask for
+  the manual: it is not in the repository.** Keep the reference, the page and the test in step, as for the LA Times
+  buildings. Height class and design level can be read from what the inventory already has (stories, height, code year,
+  year completed, SPC). Markers of one hospital lie on top of one another, so coloring by damage will show only the top
+  one: decide with the owner how a point with many buildings should be colored before building it.
 
 ## Reading damage on the dashboard
 
@@ -783,6 +829,10 @@ The owner's rule: anyone using results from this site must be able to tell where
   1,451 LA Times concrete buildings. Since 2026-11-26 the dashboard and the Data page show the first two as
   one inventory, CSMIP Instrumented Buildings (61), built from those two files, which are kept unchanged. The six non-ductile buildings had no stored coordinates;
   their positions come from the latitude and longitude in their attribute tables.
+- **Hospital buildings:** 3,198 buildings in service at California's general acute care hospitals, from HCAI's Hospital
+  Building Data and its Google Earth file of hospitals, as they stood on 25 November 2026; added 2026-12-05. See
+  "California hospital buildings" above. HCAI's files are with the owner, not in the repository and not in the Drive
+  archive unless he has put them there.
 - Raw originals (KMZ files and the old site's XML dump) are archived in Google Drive under
   `TRGWeb / ShakeReady / ShakeReady site data (archived)`.
 
